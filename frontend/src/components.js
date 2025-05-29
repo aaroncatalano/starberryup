@@ -740,6 +740,108 @@ export const Portfolio = () => {
   );
 };
 
+// Comments Section Component
+export const CommentsSection = () => {
+  const [newComment, setNewComment] = useState('');
+
+  const mockComments = [
+    {
+      id: 1,
+      user: "SatoshiFan",
+      avatar: "🟠",
+      time: "2 hrs ago",
+      content: "Bitcoin looking bullish with the recent institutional adoption. Strong support at $60k level.",
+      position: "Yes"
+    },
+    {
+      id: 2,
+      user: "CryptoTrader",
+      avatar: "🔵",
+      time: "3 hrs ago",
+      content: "Market volatility is high. Could swing either way with current macro conditions.",
+      position: "No"
+    },
+    {
+      id: 3,
+      user: "DiamondHands",
+      avatar: "💎",
+      time: "4 hrs ago",
+      content: "HODLing regardless but this is a fun prediction market to play with!",
+      position: "Yes"
+    },
+    {
+      id: 4,
+      user: "TechnicalAnalyst",
+      avatar: "📈",
+      time: "5 hrs ago",
+      content: "RSI showing overbought conditions. Expecting a correction before May 29.",
+      position: "No"
+    }
+  ];
+
+  const handleSubmitComment = (e) => {
+    e.preventDefault();
+    if (!newComment.trim()) return;
+    
+    alert('Comment submitted! (This is a demo)');
+    setNewComment('');
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <h3 className="text-lg font-semibold text-gray-900 mb-6">Comments</h3>
+      
+      <form onSubmit={handleSubmitComment} className="mb-6">
+        <div className="flex space-x-3">
+          <div className="flex-1">
+            <textarea
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder="Share your thoughts on this market..."
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              rows="3"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end mt-3">
+          <button
+            type="submit"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            Post Comment
+          </button>
+        </div>
+      </form>
+
+      <div className="space-y-4">
+        {mockComments.map((comment) => (
+          <div key={comment.id} className="flex space-x-3">
+            <div className="flex-shrink-0">
+              <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                <span className="text-sm">{comment.avatar}</span>
+              </div>
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center space-x-2 mb-1">
+                <span className="font-medium text-gray-900">{comment.user}</span>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  comment.position === 'Yes' 
+                    ? 'bg-green-100 text-green-800' 
+                    : 'bg-red-100 text-red-800'
+                }`}>
+                  {comment.position}
+                </span>
+                <span className="text-sm text-gray-500">{comment.time}</span>
+              </div>
+              <p className="text-gray-700">{comment.content}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // Wallet Context Provider
 export const WalletContextProvider = ({ children }) => {
   const network = WalletAdapterNetwork.Devnet; // Using devnet for testing
