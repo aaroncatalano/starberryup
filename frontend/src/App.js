@@ -10,6 +10,7 @@ import {
   MarketCard,
   Portfolio,
   AdminDashboard,
+  HowToGuide,
   WalletContextProvider 
 } from './components';
 
