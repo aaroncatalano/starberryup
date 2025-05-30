@@ -440,7 +440,7 @@ export const WalletButton = () => {
     <button
       onClick={handleConnect}
       disabled={isConnecting || connecting}
-      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+      className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
     >
       {isConnecting || connecting ? 'Connecting...' : 'Connect Wallet'}
     </button>
