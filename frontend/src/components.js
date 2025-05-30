@@ -806,10 +806,10 @@ export const Portfolio = () => {
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          ${tx.amount}
+                          {tx.amount} USDC
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-red-600">
-                          ${tx.fee.toFixed(2)}
+                          {tx.fee.toFixed(2)} USDC
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
