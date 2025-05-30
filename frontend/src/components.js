@@ -365,21 +365,24 @@ export const Header = () => {
               <span className="text-xl font-bold text-gray-900">PredictVault</span>
             </Link>
             <nav className="hidden md:ml-8 md:flex md:space-x-8">
-              <Link to="/" className="text-gray-900 hover:text-blue-600 px-3 py-2 text-sm font-medium">
+              <Link to="/" className="text-gray-900 hover:text-purple-600 px-3 py-2 text-sm font-medium">
                 Trending
               </Link>
-              <Link to="/crypto" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">
+              <Link to="/crypto" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
                 Crypto
               </Link>
-              <Link to="/sports" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">
+              <Link to="/sports" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
                 Sports
+              </Link>
+              <Link to="/how-to" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
+                How To
               </Link>
               {connected && (
                 <>
-                  <Link to="/portfolio" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">
+                  <Link to="/portfolio" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
                     Portfolio
                   </Link>
-                  <Link to="/admin" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">
+                  <Link to="/admin" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
                     Admin
                   </Link>
                 </>
