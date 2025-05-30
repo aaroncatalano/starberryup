@@ -1,10 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
-import { ConnectionProvider, WalletProvider, useWallet, useConnection } from '@solana/wallet-adapter-react';
-import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
-import { PhantomWalletAdapter } from '@solana/wallet-adapter-wallets';
-import { clusterApiUrl, PublicKey, Transaction, SystemProgram, LAMPORTS_PER_SOL } from '@solana/web3.js';
-import { createTransferInstruction, getAssociatedTokenAddress, createAssociatedTokenAccountInstruction, getAccount } from '@solana/spl-token';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -16,7 +11,6 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
 
 ChartJS.register(
@@ -28,12 +22,6 @@ ChartJS.register(
   Tooltip,
   Legend
 );
-
-// Developer wallet address for transaction fees (4%)
-const DEV_WALLET_ADDRESS = "A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ";
-
-// USDC Token Mint Address (mainnet)
-const USDC_MINT = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 
 // Mock markets data
 const mockMarkets = {
@@ -139,9 +127,27 @@ const mockMarkets = {
   ]
 };
 
+// Mock wallet state
+const useMockWallet = () => {
+  const [connected, setConnected] = useState(false);
+  const [publicKey, setPublicKey] = useState(null);
+
+  const connect = () => {
+    setConnected(true);
+    setPublicKey({ toString: () => "A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ" });
+  };
+
+  const disconnect = () => {
+    setConnected(false);
+    setPublicKey(null);
+  };
+
+  return { connected, publicKey, connect, disconnect };
+};
+
 // Portfolio management
 const usePortfolio = () => {
-  const { publicKey } = useWallet();
+  const { publicKey } = useMockWallet();
   const [positions, setPositions] = useState([]);
   const [transactions, setTransactions] = useState([]);
 
@@ -159,7 +165,7 @@ const usePortfolio = () => {
   const addPosition = useCallback((position) => {
     if (!publicKey) return;
     
-    const newPositions = [...positions, { ...position, id: uuidv4(), timestamp: Date.now() }];
+    const newPositions = [...positions, { ...position, id: Date.now(), timestamp: Date.now() }];
     setPositions(newPositions);
     localStorage.setItem(`positions_${publicKey.toString()}`, JSON.stringify(newPositions));
   }, [positions, publicKey]);
@@ -167,7 +173,7 @@ const usePortfolio = () => {
   const addTransaction = useCallback((transaction) => {
     if (!publicKey) return;
     
-    const newTransactions = [...transactions, { ...transaction, id: uuidv4(), timestamp: Date.now() }];
+    const newTransactions = [...transactions, { ...transaction, id: Date.now(), timestamp: Date.now() }];
     setTransactions(newTransactions);
     localStorage.setItem(`transactions_${publicKey.toString()}`, JSON.stringify(newTransactions));
   }, [transactions, publicKey]);
@@ -193,21 +199,17 @@ const usePortfolio = () => {
   };
 };
 
-// Real Solana transaction handler with USDC
-const useSolanaTransactions = () => {
-  const { connection } = useConnection();
-  const { publicKey, sendTransaction } = useWallet();
+// Mock transaction handler
+const useMockTransactions = () => {
   const { addPosition, addTransaction } = usePortfolio();
 
   const executeTransaction = async (amount, marketId, outcome) => {
-    if (!publicKey || !connection) {
-      throw new Error('Wallet not connected');
-    }
-
     try {
-      // Mock transaction for demo purposes
+      // Mock transaction delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
       const signature = 'mock_signature_' + Date.now();
-      const shares = Math.floor(amount / (outcome === 'yes' ? 0.67 : 0.33));
+      const shares = Math.floor((amount * 0.96) / (outcome === 'yes' ? 0.67 : 0.33)); // 4% fee deducted
       
       addPosition({
         marketId,
@@ -240,7 +242,7 @@ const useSolanaTransactions = () => {
 
 // Header Component with Navigation
 export const Header = () => {
-  const { connected, publicKey, disconnect } = useWallet();
+  const { connected, publicKey, disconnect } = useMockWallet();
   
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -290,18 +292,16 @@ export const Header = () => {
 
 // Wallet Button Component
 export const WalletButton = () => {
-  const { connected, publicKey, disconnect, connecting } = useWallet();
+  const { connected, publicKey, connect, disconnect } = useMockWallet();
   const [isConnecting, setIsConnecting] = useState(false);
 
   const handleConnect = async () => {
     setIsConnecting(true);
     try {
-      if (window.solana && window.solana.isPhantom) {
-        await window.solana.connect();
-      } else {
-        alert('Please install Phantom wallet: https://phantom.app/');
-        window.open('https://phantom.app/', '_blank');
-      }
+      // Simulate connection delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      connect();
+      alert('✅ Mock wallet connected! (Demo mode)\n\nIn production, this would connect to your actual Phantom wallet.');
     } catch (error) {
       console.error('Failed to connect wallet:', error);
       alert('Failed to connect wallet. Please try again.');
@@ -328,10 +328,10 @@ export const WalletButton = () => {
   return (
     <button
       onClick={handleConnect}
-      disabled={isConnecting || connecting}
+      disabled={isConnecting}
       className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
     >
-      {isConnecting || connecting ? 'Connecting...' : 'Connect Wallet'}
+      {isConnecting ? 'Connecting...' : 'Connect Wallet (Demo)'}
     </button>
   );
 };
@@ -342,8 +342,8 @@ export const TradingInterface = ({ market }) => {
   const [amount, setAmount] = useState('');
   const [outcome, setOutcome] = useState('yes');
   const [isLoading, setIsLoading] = useState(false);
-  const { connected } = useWallet();
-  const { executeTransaction } = useSolanaTransactions();
+  const { connected } = useMockWallet();
+  const { executeTransaction } = useMockTransactions();
 
   const handleTrade = async () => {
     if (!connected) {
@@ -365,7 +365,7 @@ export const TradingInterface = ({ market }) => {
     setIsLoading(true);
     try {
       const result = await executeTransaction(amountValue, market.id, outcome);
-      alert(`✅ Transaction successful!\nSignature: ${result.signature}\nShares received: ${result.shares}\n\n4% fee (${fee} USDC) sent to dev wallet.`);
+      alert(`✅ Mock transaction successful!\nSignature: ${result.signature}\nShares received: ${result.shares}\n\n4% fee (${fee} USDC) deducted for demo.`);
       setAmount('');
     } catch (error) {
       alert(`❌ Transaction failed: ${error.message}`);
@@ -656,7 +656,7 @@ export const CommentsSection = () => {
 // Portfolio Component
 export const Portfolio = () => {
   const { positions, transactions, totalValue, totalPnL } = usePortfolio();
-  const { connected } = useWallet();
+  const { connected } = useMockWallet();
 
   if (!connected) {
     return (
@@ -747,75 +747,12 @@ export const Portfolio = () => {
             </div>
           )}
         </div>
-
-        {/* Transaction History */}
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Transaction History</h2>
-          {transactions.length === 0 ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
-              <p className="text-gray-500">No transactions yet.</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Market</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Outcome</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fee</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {transactions.map((tx) => (
-                      <tr key={tx.id}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                          {tx.type}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {tx.marketId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            tx.outcome === 'yes' 
-                              ? 'bg-green-100 text-green-800' 
-                              : 'bg-red-100 text-red-800'
-                          }`}>
-                            {tx.outcome.toUpperCase()}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {tx.amount} USDC
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-red-600">
-                          {tx.fee.toFixed(2)} USDC
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            {tx.status}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {format(new Date(tx.timestamp), 'MMM d, yyyy HH:mm')}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
 };
 
-// How To Guide Component
+// How To Guide Component  
 export const HowToGuide = () => {
   return (
     <div className="min-h-screen bg-gray-50">
@@ -842,8 +779,8 @@ export const HowToGuide = () => {
             <div className="border-l-4 border-purple-500 pl-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">1. Connect Your Phantom Wallet</h3>
               <p className="text-gray-700 mb-3">
-                Click the "Connect Wallet" button in the top right corner to connect your Phantom wallet. 
-                If you don't have Phantom, <a href="https://phantom.app/" target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:text-purple-800 underline">download it here</a>.
+                Click the "Connect Wallet (Demo)" button in the top right corner. In demo mode, this simulates wallet connection. 
+                For production, you'll need <a href="https://phantom.app/" target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:text-purple-800 underline">Phantom wallet</a>.
               </p>
             </div>
 
@@ -951,7 +888,7 @@ export const HowToGuide = () => {
 
 // Admin Dashboard Component
 export const AdminDashboard = () => {
-  const { connected } = useWallet();
+  const { connected } = useMockWallet();
 
   if (!connected) {
     return (
@@ -976,8 +913,8 @@ export const AdminDashboard = () => {
         
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Market Management</h2>
-          <p className="text-gray-600">Use the CLI tools for creating and managing markets.</p>
-          <div className="mt-4 bg-gray-50 p-4 rounded-lg">
+          <p className="text-gray-600 mb-4">Use the CLI tools for creating and managing markets.</p>
+          <div className="bg-gray-50 p-4 rounded-lg">
             <pre className="text-sm text-gray-700">
 {`# Create daily market
 node market-cli.js daily
@@ -986,29 +923,16 @@ node market-cli.js daily
 node market-cli.js auto-resolve`}
             </pre>
           </div>
+          
+          <div className="mt-6 p-4 bg-purple-50 rounded-lg">
+            <h3 className="font-semibold text-purple-900 mb-2">Demo Mode Active</h3>
+            <p className="text-purple-700 text-sm">
+              This is currently running in demo mode. All transactions are simulated. 
+              In production, this would connect to real Solana blockchain with USDC transactions.
+            </p>
+          </div>
         </div>
       </div>
     </div>
-  );
-};
-
-// Wallet Context Provider
-export const WalletContextProvider = ({ children }) => {
-  const network = WalletAdapterNetwork.Devnet;
-  const endpoint = useMemo(() => clusterApiUrl(network), [network]);
-  
-  const wallets = useMemo(
-    () => [
-      new PhantomWalletAdapter(),
-    ],
-    []
-  );
-
-  return (
-    <ConnectionProvider endpoint={endpoint}>
-      <WalletProvider wallets={wallets} autoConnect>
-        {children}
-      </WalletProvider>
-    </ConnectionProvider>
   );
 };
