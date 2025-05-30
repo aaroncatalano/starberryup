@@ -9,6 +9,7 @@ import {
   MarketRules,
   MarketCard,
   Portfolio,
+  AdminDashboard,
   WalletContextProvider 
 } from './components';
 
