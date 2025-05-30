@@ -1262,3 +1262,24 @@ node market-cli.js daily
     </div>
   );
 };
+
+// Wallet Context Provider
+export const WalletContextProvider = ({ children }) => {
+  const network = WalletAdapterNetwork.Devnet; // Using devnet for testing
+  const endpoint = useMemo(() => clusterApiUrl(network), [network]);
+  
+  const wallets = useMemo(
+    () => [
+      new PhantomWalletAdapter(),
+    ],
+    []
+  );
+
+  return (
+    <ConnectionProvider endpoint={endpoint}>
+      <WalletProvider wallets={wallets} autoConnect>
+        {children}
+      </WalletProvider>
+    </ConnectionProvider>
+  );
+};
