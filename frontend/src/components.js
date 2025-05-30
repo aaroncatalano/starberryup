@@ -359,10 +359,10 @@ export const Header = () => {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <Link to="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center shadow-lg opacity-90">
                 <span className="text-white font-bold text-sm">P</span>
               </div>
-              <span className="text-xl font-bold text-gray-900">Polymarket</span>
+              <span className="text-xl font-bold text-gray-900">PredictVault</span>
             </Link>
             <nav className="hidden md:ml-8 md:flex md:space-x-8">
               <Link to="/" className="text-gray-900 hover:text-blue-600 px-3 py-2 text-sm font-medium">
