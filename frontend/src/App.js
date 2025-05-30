@@ -503,6 +503,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/crypto" element={<CategoryPage category="crypto" />} />
             <Route path="/sports" element={<CategoryPage category="sports" />} />
+            <Route path="/how-to" element={<HowToGuide />} />
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/market/:id" element={<MarketDetailPage />} />
