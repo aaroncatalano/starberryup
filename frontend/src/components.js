@@ -589,11 +589,11 @@ export const TradingInterface = ({ market }) => {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Amount (USD)
+            Amount (USDC)
           </label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
-              $
+              USDC
             </span>
             <input
               type="number"
@@ -601,7 +601,7 @@ export const TradingInterface = ({ market }) => {
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
               min="1"
-              className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
           <div className="flex space-x-2 mt-2">
@@ -611,7 +611,7 @@ export const TradingInterface = ({ market }) => {
                 onClick={() => setAmount(value.toString())}
                 className="flex-1 py-1 px-2 text-xs font-medium text-gray-600 border border-gray-300 rounded hover:bg-gray-50"
               >
-                ${value}
+                {value} USDC
               </button>
             ))}
           </div>
@@ -623,15 +623,15 @@ export const TradingInterface = ({ market }) => {
             <div className="space-y-1 text-yellow-700">
               <div className="flex justify-between">
                 <span>Amount:</span>
-                <span>${amount}</span>
+                <span>{amount} USDC</span>
               </div>
               <div className="flex justify-between">
                 <span>Platform fee (4%):</span>
-                <span>-${fee}</span>
+                <span>-{fee} USDC</span>
               </div>
               <div className="flex justify-between font-medium border-t border-yellow-300 pt-1">
                 <span>Net betting amount:</span>
-                <span>${netAmount}</span>
+                <span>{netAmount} USDC</span>
               </div>
             </div>
           </div>
