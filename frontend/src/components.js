@@ -1323,7 +1323,6 @@ export const HowToGuide = () => {
 };
 
 // Wallet Context Provider
-export const AdminDashboard = () => {
   const { connected } = useWallet();
   const [formData, setFormData] = useState({
     title: '',
