@@ -1,0 +1,22 @@
+{
+  "name": "polymarket-cli",
+  "version": "1.0.0",
+  "description": "CLI tool for Polymarket daily operations",
+  "main": "market-cli.js",
+  "scripts": {
+    "create-daily": "node market-cli.js daily",
+    "auto-resolve": "node market-cli.js auto-resolve",
+    "list": "node market-cli.js list",
+    "price": "node market-cli.js price"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.87.6",
+    "axios": "^1.6.0"
+  },
+  "bin": {
+    "polymarket": "./market-cli.js"
+  },
+  "keywords": ["polymarket", "cli", "crypto", "betting", "solana"],
+  "author": "Polymarket Dev",
+  "license": "MIT"
+}
