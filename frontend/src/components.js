@@ -660,7 +660,7 @@ export const TradingInterface = ({ market }) => {
             <div className="flex justify-between">
               <span>Potential return:</span>
               <span className="text-green-600">
-                ${(parseFloat(netAmount) * (outcome === 'yes' ? 1.49 : 3.03)).toFixed(2)}
+                {(parseFloat(netAmount) * (outcome === 'yes' ? 1.49 : 3.03)).toFixed(2)} USDC
               </span>
             </div>
           </div>
