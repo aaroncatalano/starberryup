@@ -213,7 +213,7 @@ const usePortfolio = () => {
   };
 };
 
-// Real Solana transaction handler
+// Real Solana transaction handler with USDC
 const useSolanaTransactions = () => {
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
@@ -225,35 +225,84 @@ const useSolanaTransactions = () => {
     }
 
     try {
-      // Convert USD to SOL (mock rate: 1 SOL = $100)
-      const solAmount = amount / 100;
-      const lamports = Math.floor(solAmount * LAMPORTS_PER_SOL);
+      // Convert USD amount to USDC (1:1 ratio, but in micro-units)
+      const usdcAmount = Math.floor(amount * 1_000_000); // USDC has 6 decimals
       
       // Calculate 4% fee
-      const feeAmount = Math.floor(lamports * 0.04);
-      const netAmount = lamports - feeAmount;
+      const feeAmount = Math.floor(usdcAmount * 0.04);
+      const netAmount = usdcAmount - feeAmount;
 
-      // Create transaction
+      // Get or create associated token accounts
+      const userTokenAccount = await getAssociatedTokenAddress(USDC_MINT, publicKey);
+      const devTokenAccount = await getAssociatedTokenAddress(USDC_MINT, new PublicKey(DEV_WALLET_ADDRESS));
+
       const transaction = new Transaction();
-      
+
+      try {
+        // Check if user token account exists
+        await getAccount(connection, userTokenAccount);
+      } catch (error) {
+        // Create user token account if it doesn't exist
+        transaction.add(
+          createAssociatedTokenAccountInstruction(
+            publicKey,
+            userTokenAccount,
+            publicKey,
+            USDC_MINT
+          )
+        );
+      }
+
+      try {
+        // Check if dev token account exists
+        await getAccount(connection, devTokenAccount);
+      } catch (error) {
+        // Create dev token account if it doesn't exist
+        transaction.add(
+          createAssociatedTokenAccountInstruction(
+            publicKey,
+            devTokenAccount,
+            new PublicKey(DEV_WALLET_ADDRESS),
+            USDC_MINT
+          )
+        );
+      }
+
       // Add fee transfer to dev wallet
       transaction.add(
-        SystemProgram.transfer({
-          fromPubkey: publicKey,
-          toPubkey: new PublicKey(DEV_WALLET_ADDRESS),
-          lamports: feeAmount,
-        })
+        createTransferInstruction(
+          userTokenAccount,
+          devTokenAccount,
+          publicKey,
+          feeAmount
+        )
       );
 
-      // For demo purposes, we'll just transfer the net amount to a mock escrow
+      // For demo purposes, we'll transfer the net amount to a mock escrow
       // In a real implementation, this would go to a program-controlled account
       const mockEscrowWallet = new PublicKey("11111111111111111111111111111112");
+      const escrowTokenAccount = await getAssociatedTokenAddress(USDC_MINT, mockEscrowWallet);
+      
+      try {
+        await getAccount(connection, escrowTokenAccount);
+      } catch (error) {
+        transaction.add(
+          createAssociatedTokenAccountInstruction(
+            publicKey,
+            escrowTokenAccount,
+            mockEscrowWallet,
+            USDC_MINT
+          )
+        );
+      }
+
       transaction.add(
-        SystemProgram.transfer({
-          fromPubkey: publicKey,
-          toPubkey: mockEscrowWallet,
-          lamports: netAmount,
-        })
+        createTransferInstruction(
+          userTokenAccount,
+          escrowTokenAccount,
+          publicKey,
+          netAmount
+        )
       );
 
       // Send transaction
@@ -266,15 +315,16 @@ const useSolanaTransactions = () => {
         throw new Error('Transaction failed');
       }
 
-      // Add to portfolio
-      const shares = Math.floor(netAmount / LAMPORTS_PER_SOL / (outcome === 'yes' ? 0.67 : 0.33));
+      // Calculate shares based on outcome price
+      const price = outcome === 'yes' ? 0.67 : 0.33;
+      const shares = Math.floor((netAmount / 1_000_000) / price);
       
       addPosition({
         marketId,
         outcome,
-        amount,
+        amount: amount,
         shares,
-        price: outcome === 'yes' ? 0.67 : 0.33,
+        price,
         signature
       });
 
@@ -282,8 +332,8 @@ const useSolanaTransactions = () => {
         type: 'BUY',
         marketId,
         outcome,
-        amount,
-        fee: feeAmount / LAMPORTS_PER_SOL * 100,
+        amount: amount,
+        fee: feeAmount / 1_000_000,
         signature,
         status: 'confirmed'
       });
