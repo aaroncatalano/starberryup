@@ -942,8 +942,385 @@ export const CommentsSection = () => {
   );
 };
 
-// Admin Dashboard Component
-export const AdminDashboard = () => {
+// How To Guide Component
+export const HowToGuide = () => {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">How to Use PredictVault</h1>
+          <p className="text-xl text-gray-600">
+            Your complete guide to prediction markets, USDC betting, and portfolio management
+          </p>
+        </div>
+
+        {/* Getting Started */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center shadow-lg opacity-90 mr-4">
+              <span className="text-white font-bold">🚀</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">Getting Started</h2>
+          </div>
+          
+          <div className="space-y-6">
+            <div className="border-l-4 border-purple-500 pl-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">1. Connect Your Phantom Wallet</h3>
+              <p className="text-gray-700 mb-3">
+                Click the "Connect Wallet" button in the top right corner to connect your Phantom wallet. 
+                If you don't have Phantom, <a href="https://phantom.app/" target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:text-purple-800 underline">download it here</a>.
+              </p>
+              <div className="bg-purple-50 p-4 rounded-lg">
+                <p className="text-purple-800 text-sm">
+                  <strong>Why Phantom?</strong> Phantom is the most popular Solana wallet, secure and easy to use for USDC transactions.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-l-4 border-purple-500 pl-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">2. Fund Your Wallet with USDC</h3>
+              <p className="text-gray-700 mb-3">
+                PredictVault uses USDC (USD Coin) as the betting currency. Make sure you have USDC in your Phantom wallet before placing bets.
+              </p>
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <p className="text-blue-800 text-sm">
+                  <strong>USDC Address:</strong> EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v<br/>
+                  You can buy USDC on exchanges like Coinbase, Binance, or swap SOL for USDC on Jupiter.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-l-4 border-purple-500 pl-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">3. Browse Markets</h3>
+              <p className="text-gray-700">
+                Explore our prediction markets in different categories:
+              </p>
+              <ul className="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                <li><strong>Crypto:</strong> Bitcoin, Ethereum, and Solana price predictions</li>
+                <li><strong>Sports:</strong> NFL, NBA, Olympics, and more sporting events</li>
+                <li><strong>Trending:</strong> Mix of the most popular markets across all categories</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* How to Place Bets */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">💰</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">How to Place Bets</h2>
+          </div>
+
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">Step-by-Step Process:</h3>
+                <div className="space-y-3">
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                    <p className="text-gray-700">Click on any market card to view details</p>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                    <p className="text-gray-700">Choose "Yes" or "No" based on your prediction</p>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                    <p className="text-gray-700">Enter your bet amount in USDC</p>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">4</div>
+                    <p className="text-gray-700">Review the transaction breakdown</p>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">5</div>
+                    <p className="text-gray-700">Confirm the transaction in Phantom</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-br from-purple-50 to-blue-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Understanding Odds</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-700">Yes 67¢</span>
+                    <span className="text-green-600 font-semibold">67% chance</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-700">No 33¢</span>
+                    <span className="text-red-600 font-semibold">33% chance</span>
+                  </div>
+                  <div className="mt-4 p-3 bg-white rounded border">
+                    <p className="text-sm text-gray-600">
+                      <strong>Example:</strong> If you bet 10 USDC on "Yes" at 67¢, you'll receive ~15 shares. 
+                      If "Yes" wins, each share is worth 1 USDC, giving you 15 USDC total.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Fees and Costs */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">💸</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">Fees & Transaction Costs</h2>
+          </div>
+
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-semibold text-yellow-800 mb-4">4% Platform Fee</h3>
+            <p className="text-yellow-700 mb-4">
+              PredictVault charges a 4% fee on every wager. This fee is automatically deducted before your bet is placed.
+            </p>
+            
+            <div className="bg-white p-4 rounded border border-yellow-300">
+              <h4 className="font-medium text-gray-900 mb-2">Example Fee Calculation:</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Bet Amount:</span>
+                  <span className="font-medium">100 USDC</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Platform Fee (4%):</span>
+                  <span className="text-red-600 font-medium">-4 USDC</span>
+                </div>
+                <div className="flex justify-between border-t pt-2 font-semibold">
+                  <span>Net Betting Amount:</span>
+                  <span className="text-green-600">96 USDC</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h4 className="font-medium text-blue-900 mb-2">Additional Costs</h4>
+              <ul className="text-blue-800 text-sm space-y-1">
+                <li>• Solana network fees (~$0.01 per transaction)</li>
+                <li>• No hidden fees or withdrawal costs</li>
+                <li>• No monthly or subscription fees</li>
+              </ul>
+            </div>
+
+            <div className="bg-green-50 p-4 rounded-lg">
+              <h4 className="font-medium text-green-900 mb-2">What Fees Cover</h4>
+              <ul className="text-green-800 text-sm space-y-1">
+                <li>• Platform development and maintenance</li>
+                <li>• Oracle services for market resolution</li>
+                <li>• Security and reliability infrastructure</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Portfolio Management */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">📊</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">Managing Your Portfolio</h2>
+          </div>
+
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">Accessing Your Portfolio</h3>
+              <p className="text-gray-700 mb-4">
+                Once connected, click "Portfolio" in the navigation menu to view your active positions and trading history.
+              </p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-purple-50 p-4 rounded-lg text-center">
+                  <h4 className="font-semibold text-purple-900 mb-2">Total Value</h4>
+                  <p className="text-sm text-purple-700">Combined value of all your active positions</p>
+                </div>
+                <div className="bg-green-50 p-4 rounded-lg text-center">
+                  <h4 className="font-semibold text-green-900 mb-2">Total P&L</h4>
+                  <p className="text-sm text-green-700">Your overall profit or loss across all bets</p>
+                </div>
+                <div className="bg-blue-50 p-4 rounded-lg text-center">
+                  <h4 className="font-semibold text-blue-900 mb-2">Active Positions</h4>
+                  <p className="text-sm text-blue-700">Number of markets you currently have bets in</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">Understanding Your Positions</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full border border-gray-200 rounded-lg">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Column</th>
+                      <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    <tr>
+                      <td className="px-4 py-2 font-medium">Market</td>
+                      <td className="px-4 py-2 text-gray-600">Which prediction market you bet on</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2 font-medium">Position</td>
+                      <td className="px-4 py-2 text-gray-600">Whether you bet "Yes" or "No"</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2 font-medium">Amount</td>
+                      <td className="px-4 py-2 text-gray-600">How much USDC you wagered</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2 font-medium">Shares</td>
+                      <td className="px-4 py-2 text-gray-600">Number of shares you own (determines payout)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-6 rounded-lg">
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">Transaction History</h3>
+              <p className="text-gray-700 mb-3">
+                Your portfolio also includes a complete transaction history showing:
+              </p>
+              <ul className="list-disc list-inside text-gray-700 space-y-1">
+                <li>All bets placed with timestamps</li>
+                <li>Fees paid on each transaction</li>
+                <li>Transaction signatures for verification</li>
+                <li>Market resolution outcomes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Market Resolution */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">⚖️</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">How Markets Resolve</h2>
+          </div>
+
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Automatic Resolution</h3>
+                <p className="text-gray-700 mb-4">
+                  Most markets resolve automatically using reliable data sources:
+                </p>
+                <ul className="list-disc list-inside text-gray-700 space-y-2">
+                  <li><strong>Crypto markets:</strong> Price data from CoinGecko API</li>
+                  <li><strong>Sports markets:</strong> Official league results</li>
+                  <li><strong>Daily Bitcoin:</strong> Resolves at 12:01 AM EST daily</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Payout Process</h3>
+                <div className="space-y-3">
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                    <p className="text-gray-700">Market resolves based on outcome</p>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                    <p className="text-gray-700">Winning shares become worth 1 USDC each</p>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                    <p className="text-gray-700">Payouts sent automatically to winners</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-green-800 mb-3">Payout Example</h3>
+              <div className="bg-white p-4 rounded border border-green-300">
+                <p className="text-sm text-gray-700 mb-2">
+                  <strong>Scenario:</strong> You bet 96 USDC on "Bitcoin Up" and received 143 shares at 67¢ each.
+                </p>
+                <div className="space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <span>If Bitcoin goes UP (You win):</span>
+                    <span className="text-green-600 font-medium">143 USDC payout</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>If Bitcoin goes DOWN (You lose):</span>
+                    <span className="text-red-600 font-medium">0 USDC payout</span>
+                  </div>
+                  <div className="flex justify-between border-t pt-1 font-medium">
+                    <span>Your Profit/Loss:</span>
+                    <span className="text-green-600">+47 USDC / -96 USDC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* FAQ */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-gray-500 to-gray-700 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">❓</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">Frequently Asked Questions</h2>
+          </div>
+
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">What is the minimum bet?</h3>
+              <p className="text-gray-700">The minimum bet is 1 USDC to keep transactions economical.</p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Can I sell my position before market resolution?</h3>
+              <p className="text-gray-700">Currently, positions are held until market resolution. Trading features may be added in future updates.</p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">How do I withdraw my winnings?</h3>
+              <p className="text-gray-700">Winnings are automatically sent to your connected wallet when markets resolve. No withdrawal process needed.</p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Is my USDC safe?</h3>
+              <p className="text-gray-700">All transactions happen on the Solana blockchain with smart contracts. Your funds are secured by blockchain technology, not held by PredictVault.</p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">What happens if a market is cancelled?</h3>
+              <p className="text-gray-700">In rare cases where markets cannot be resolved, all participants receive their original bet amounts back (minus network fees).</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Call to Action */}
+        <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg p-8 text-center text-white">
+          <h2 className="text-2xl font-bold mb-4">Ready to Start Predicting?</h2>
+          <p className="text-purple-100 mb-6">
+            Connect your wallet and explore our markets to start making predictions with USDC
+          </p>
+          <Link 
+            to="/" 
+            className="bg-white text-purple-600 hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold transition-colors inline-block"
+          >
+            Browse Markets
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
+};
   const { connected } = useWallet();
   const [formData, setFormData] = useState({
     title: '',
