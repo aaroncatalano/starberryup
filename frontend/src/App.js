@@ -75,6 +75,26 @@ const mockMarkets = {
   ],
   sports: [
     {
+      id: 'nfl-cowboys-eagles-sept-4',
+      title: "Cowboys vs Eagles - September 4th",
+      description: "Will Dallas Cowboys beat Philadelphia Eagles on September 4, 2024?",
+      category: 'Sports',
+      currentPrice: 70,
+      volume: "$3,456,789",
+      traders: 3542,
+      liquidity: "$6,789,123",
+      endDate: "September 4, 2024 8:00 PM EST",
+      icon: "🏈",
+      color: "blue",
+      rules: [
+        "Market resolves 'Yes' if Dallas Cowboys win the game on September 4, 2024.",
+        "Must be the final score at the end of regulation time.",
+        "Overtime results count towards final resolution.",
+        "Resolution based on official NFL game results.",
+        "Game postponement will extend market deadline accordingly."
+      ]
+    },
+    {
       id: 'nba-finals-2024',
       title: "Warriors Win NBA Finals 2024?",
       description: "Will the Golden State Warriors win the 2024 NBA Finals?",
