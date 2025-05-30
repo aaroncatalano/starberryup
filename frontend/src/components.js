@@ -936,3 +936,12 @@ node market-cli.js auto-resolve`}
     </div>
   );
 };
+
+// Wallet Context Provider (Mock for Demo)
+export const WalletContextProvider = ({ children }) => {
+  return (
+    <div>
+      {children}
+    </div>
+  );
+};
