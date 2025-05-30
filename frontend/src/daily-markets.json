@@ -23,5 +23,30 @@
     "resolutionPrice": null,
     "resolved": false,
     "winner": null
+  },
+  {
+    "id": "bitcoin-up-6-1-2025",
+    "title": "Bitcoin Up on June 1, 2025?",
+    "description": "Will Bitcoin price be higher at 12:01 AM EST on June 1, 2025 than it was 24 hours prior?",
+    "category": "Crypto",
+    "currentPrice": 70,
+    "volume": "$0",
+    "traders": 0,
+    "liquidity": "$0",
+    "endDate": "June 1, 2025 12:01 AM EST",
+    "icon": "₿",
+    "color": "orange",
+    "status": "active",
+    "createdAt": "2025-05-30T00:27:41.273Z",
+    "previousPrice": 106008,
+    "rules": [
+      "Market resolves 'Yes' if Bitcoin price at 12:01 AM EST on June 1, 2025 is higher than 24 hours prior.",
+      "Price data sourced from CoinGecko API.",
+      "Market resolves automatically at the specified time.",
+      "Payouts are distributed immediately upon resolution."
+    ],
+    "resolutionPrice": null,
+    "resolved": false,
+    "winner": null
   }
 ]
