@@ -939,23 +939,326 @@ export const CommentsSection = () => {
   );
 };
 
-// Wallet Context Provider
-export const WalletContextProvider = ({ children }) => {
-  const network = WalletAdapterNetwork.Devnet; // Using devnet for testing
-  const endpoint = useMemo(() => clusterApiUrl(network), [network]);
-  
-  const wallets = useMemo(
-    () => [
-      new PhantomWalletAdapter(),
-    ],
-    []
-  );
+// Admin Dashboard Component
+export const AdminDashboard = () => {
+  const { connected } = useWallet();
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    category: 'Crypto',
+    yesOdds: 60,
+    endDate: '',
+    endTime: '00:01'
+  });
+  const [dailyTemplate, setDailyTemplate] = useState({
+    enabled: false,
+    odds: 60
+  });
+
+  if (!connected) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Admin Access Required</h2>
+          <p className="text-gray-600">Please connect your wallet to access admin functions</p>
+        </div>
+      </div>
+    );
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    // Create market object
+    const market = {
+      id: `${formData.category.toLowerCase()}-${Date.now()}`,
+      title: formData.title,
+      description: formData.description,
+      category: formData.category,
+      currentPrice: formData.yesOdds,
+      volume: "$0",
+      traders: 0,
+      liquidity: "$0",
+      endDate: `${formData.endDate} ${formData.endTime} EST`,
+      icon: formData.category === 'Crypto' ? "₿" : "🏈",
+      color: formData.category === 'Crypto' ? "orange" : "blue",
+      status: "active",
+      createdAt: new Date().toISOString(),
+      rules: [
+        `Market resolves based on ${formData.description}`,
+        "Resolution will occur at the specified end time.",
+        "Payouts are distributed immediately upon resolution."
+      ]
+    };
+
+    // Save to localStorage for now (in production, this would be an API call)
+    const existingMarkets = JSON.parse(localStorage.getItem('admin-markets') || '[]');
+    existingMarkets.push(market);
+    localStorage.setItem('admin-markets', JSON.stringify(existingMarkets));
+
+    alert(`✅ Market created successfully!\n\nID: ${market.id}\nTitle: ${market.title}`);
+    
+    // Reset form
+    setFormData({
+      title: '',
+      description: '',
+      category: 'Crypto',
+      yesOdds: 60,
+      endDate: '',
+      endTime: '00:01'
+    });
+  };
+
+  const createDailyBitcoinMarket = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dateStr = tomorrow.toLocaleDateString('en-US', { 
+      month: 'long', 
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    const market = {
+      id: `bitcoin-up-${tomorrow.getTime()}`,
+      title: `Bitcoin Up on ${dateStr}?`,
+      description: `Will Bitcoin price be higher at 12:01 AM EST on ${dateStr} than it was 24 hours prior?`,
+      category: 'Crypto',
+      currentPrice: dailyTemplate.odds,
+      volume: "$0",
+      traders: 0,
+      liquidity: "$0",
+      endDate: `${dateStr} 12:01 AM EST`,
+      icon: "₿",
+      color: "orange",
+      status: "active",
+      createdAt: new Date().toISOString(),
+      rules: [
+        `Market resolves 'Yes' if Bitcoin price at 12:01 AM EST on ${dateStr} is higher than 24 hours prior.`,
+        "Price data sourced from CoinGecko API.",
+        "Market resolves automatically at the specified time.",
+        "Payouts are distributed immediately upon resolution."
+      ]
+    };
+
+    // Save market
+    const existingMarkets = JSON.parse(localStorage.getItem('admin-markets') || '[]');
+    existingMarkets.push(market);
+    localStorage.setItem('admin-markets', JSON.stringify(existingMarkets));
+
+    alert(`✅ Daily Bitcoin market created!\n\nTitle: ${market.title}\nOdds: Yes ${dailyTemplate.odds}% / No ${100 - dailyTemplate.odds}%`);
+  };
 
   return (
-    <ConnectionProvider endpoint={endpoint}>
-      <WalletProvider wallets={wallets} autoConnect>
-        {children}
-      </WalletProvider>
-    </ConnectionProvider>
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+          <p className="text-gray-600 mt-2">Create and manage prediction markets</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Manual Market Creation */}
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-6">Create New Market</h2>
+            
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Market Title
+                </label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => setFormData({...formData, title: e.target.value})}
+                  placeholder="e.g., Bitcoin Up on June 1st?"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Description
+                </label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  placeholder="Will Bitcoin price be above $65,000 on June 1, 2024?"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows="3"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Category
+                  </label>
+                  <select
+                    value={formData.category}
+                    onChange={(e) => setFormData({...formData, category: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="Crypto">Crypto</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Politics">Politics</option>
+                    <option value="Tech">Tech</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Yes Odds (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={formData.yesOdds}
+                    onChange={(e) => setFormData({...formData, yesOdds: parseInt(e.target.value)})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                  <p className="text-xs text-gray-500 mt-1">No odds: {100 - formData.yesOdds}%</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.endDate}
+                    onChange={(e) => setFormData({...formData, endDate: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    End Time (EST)
+                  </label>
+                  <input
+                    type="time"
+                    value={formData.endTime}
+                    onChange={(e) => setFormData({...formData, endTime: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-semibold transition-colors"
+              >
+                Create Market
+              </button>
+            </form>
+          </div>
+
+          {/* Daily Bitcoin Market Template */}
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-6">Daily Bitcoin Market</h2>
+            
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="font-medium text-blue-900 mb-2">Quick Template</h3>
+                <p className="text-blue-700 text-sm">
+                  Creates "Bitcoin Up on [Tomorrow]?" market with automatic resolution at 12:01 AM EST
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Default Yes Odds (%)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="99"
+                  value={dailyTemplate.odds}
+                  onChange={(e) => setDailyTemplate({...dailyTemplate, odds: parseInt(e.target.value)})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                <p className="text-xs text-gray-500 mt-1">No odds: {100 - dailyTemplate.odds}%</p>
+              </div>
+
+              <button
+                onClick={createDailyBitcoinMarket}
+                className="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 px-4 rounded-lg font-semibold transition-colors"
+              >
+                Create Daily Bitcoin Market
+              </button>
+
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <h3 className="font-medium text-gray-900 mb-3">CLI Commands</h3>
+                <div className="bg-gray-900 text-gray-100 p-3 rounded-lg text-sm font-mono">
+                  <div># Create daily market</div>
+                  <div>node market-cli.js daily</div>
+                  <div className="mt-2"># Auto-resolve markets</div>
+                  <div>node market-cli.js auto-resolve</div>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Use CLI for automation and batch operations
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* CLI Integration Section */}
+        <div className="mt-8 bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Automation & CLI</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center p-4 bg-green-50 rounded-lg">
+              <div className="text-2xl mb-2">🤖</div>
+              <h3 className="font-semibold text-green-900">Daily Automation</h3>
+              <p className="text-sm text-green-700 mt-1">
+                Set up cron jobs for automatic market creation and resolution
+              </p>
+            </div>
+            
+            <div className="text-center p-4 bg-blue-50 rounded-lg">
+              <div className="text-2xl mb-2">⚡</div>
+              <h3 className="font-semibold text-blue-900">CLI Tools</h3>
+              <p className="text-sm text-blue-700 mt-1">
+                Use command line for batch operations and management
+              </p>
+            </div>
+            
+            <div className="text-center p-4 bg-purple-50 rounded-lg">
+              <div className="text-2xl mb-2">💰</div>
+              <h3 className="font-semibold text-purple-900">Auto Payouts</h3>
+              <p className="text-sm text-purple-700 mt-1">
+                Automatic resolution and payout distribution
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <h3 className="font-medium text-gray-900 mb-3">Setup Instructions</h3>
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <pre className="text-sm text-gray-700">
+{`# Install CLI dependencies
+cd /app/scripts && npm install
+
+# Create daily market
+node market-cli.js daily
+
+# Set up cron job for automation
+0 0 * * * cd /app/scripts && node market-cli.js daily
+1 0 * * * cd /app/scripts && node market-cli.js auto-resolve`}
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
