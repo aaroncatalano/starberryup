@@ -80,6 +80,26 @@ const mockMarkets = {
   ],
   sports: [
     {
+      id: 'nfl-cowboys-eagles-sept-4',
+      title: "Cowboys vs Eagles - September 4th",
+      description: "Will Dallas Cowboys beat Philadelphia Eagles on September 4, 2024?",
+      category: 'Sports',
+      currentPrice: 70,
+      volume: "$3,456,789",
+      traders: 3542,
+      liquidity: "$6,789,123",
+      endDate: "September 4, 2024 8:00 PM EST",
+      icon: "🏈",
+      color: "blue",
+      rules: [
+        "Market resolves 'Yes' if Dallas Cowboys win the game on September 4, 2024.",
+        "Must be the final score at the end of regulation time.",
+        "Overtime results count towards final resolution.",
+        "Resolution based on official NFL game results.",
+        "Game postponement will extend market deadline accordingly."
+      ]
+    },
+    {
       id: 'nba-finals-2024',
       title: "Warriors Win NBA Finals 2024?",
       description: "Will the Golden State Warriors win the 2024 NBA Finals?",
@@ -90,10 +110,16 @@ const mockMarkets = {
       liquidity: "$4,567,890",
       endDate: "June 20, 2024",
       icon: "🏀",
-      color: "orange"
+      color: "orange",
+      rules: [
+        "Market resolves 'Yes' if Golden State Warriors win the 2024 NBA Finals.",
+        "Must win the championship series (best of 7).",
+        "Resolution based on official NBA announcement.",
+        "No partial wins - must win the entire Finals series."
+      ]
     },
     {
-      id: 'world-cup-qualifier',
+      id: 'usa-world-cup-qualifier',
       title: "USA Qualifies for World Cup 2026?",
       description: "Will the USA qualify for the 2026 World Cup?",
       category: 'Sports',
@@ -103,10 +129,16 @@ const mockMarkets = {
       liquidity: "$3,234,567",
       endDate: "March 2026",
       icon: "⚽",
-      color: "green"
+      color: "green",
+      rules: [
+        "Market resolves 'Yes' if USA qualifies for 2026 World Cup.",
+        "As host nation, USA automatically qualifies.",
+        "Market considers any format changes by FIFA.",
+        "Resolution based on official FIFA qualification announcement."
+      ]
     },
     {
-      id: 'olympics-swimming',
+      id: 'olympics-swimming-record',
       title: "New Swimming World Record at Paris 2024?",
       description: "Will a new swimming world record be set at Paris Olympics 2024?",
       category: 'Sports',
@@ -116,7 +148,13 @@ const mockMarkets = {
       liquidity: "$2,345,678",
       endDate: "August 11, 2024",
       icon: "🏊",
-      color: "blue"
+      color: "blue",
+      rules: [
+        "Market resolves 'Yes' if any swimming world record is broken during Paris 2024 Olympics.",
+        "Must be officially recognized by World Aquatics (formerly FINA).",
+        "Includes all swimming events in the Olympics program.",
+        "Relay and individual events both count towards resolution."
+      ]
     }
   ]
 };
