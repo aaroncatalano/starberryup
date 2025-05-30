@@ -123,6 +123,44 @@ const mockMarkets = {
         "Resolution based on official NBA announcement.",
         "No partial wins - must win the entire Finals series."
       ]
+    },
+    {
+      id: 'olympics-swimming-record',
+      title: "New Swimming World Record at Paris 2024?",
+      description: "Will a new swimming world record be set at Paris Olympics 2024?",
+      category: 'Sports',
+      currentPrice: 72,
+      volume: "$1,987,654",
+      traders: 1234,
+      liquidity: "$2,345,678",
+      endDate: "August 11, 2024",
+      icon: "🏊",
+      color: "blue",
+      rules: [
+        "Market resolves 'Yes' if any swimming world record is broken during Paris 2024 Olympics.",
+        "Must be officially recognized by World Aquatics (formerly FINA).",
+        "Includes all swimming events in the Olympics program.",
+        "Relay and individual events both count towards resolution."
+      ]
+    },
+    {
+      id: 'usa-world-cup-qualifier',
+      title: "USA Qualifies for World Cup 2026?",
+      description: "Will the USA qualify for the 2026 World Cup?",
+      category: 'Sports',
+      currentPrice: 89,
+      volume: "$2,567,890",
+      traders: 1876,
+      liquidity: "$3,234,567",
+      endDate: "March 2026",
+      icon: "⚽",
+      color: "green",
+      rules: [
+        "Market resolves 'Yes' if USA qualifies for 2026 World Cup.",
+        "As host nation, USA automatically qualifies.",
+        "Market considers any format changes by FIFA.",
+        "Resolution based on official FIFA qualification announcement."
+      ]
     }
   ]
 };
