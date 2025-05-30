@@ -509,14 +509,14 @@ export const TradingInterface = ({ market }) => {
 
     const amountValue = parseFloat(amount);
     if (amountValue < 1) {
-      alert('Minimum bet amount is $1');
+      alert('Minimum bet amount is 1 USDC');
       return;
     }
 
     setIsLoading(true);
     try {
       const result = await executeTransaction(amountValue, market.id, outcome);
-      alert(`✅ Transaction successful!\nSignature: ${result.signature}\nShares received: ${result.shares}\n\n4% fee automatically deducted.`);
+      alert(`✅ Transaction successful!\nSignature: ${result.signature}\nShares received: ${result.shares}\n\n4% fee (${fee} USDC) sent to dev wallet.`);
       setAmount('');
     } catch (error) {
       alert(`❌ Transaction failed: ${error.message}`);
