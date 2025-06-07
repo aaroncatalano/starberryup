@@ -121,106 +121,342 @@ CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     wallet_address VARCHAR(44) UNIQUE NOT NULL,
     email VARCHAR(255),
-    username VARCHAR(50),
+    username VARCHAR(50) UNIQUE,
     display_name VARCHAR(100),
     bio TEXT,
+    avatar_url VARCHAR(500),
     kyc_verified BOOLEAN DEFAULT FALSE,
     kyc_level INTEGER DEFAULT 0,
+    kyc_data JSONB,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     last_login TIMESTAMP WITH TIME ZONE,
     total_volume DECIMAL(20,6) DEFAULT 0,
     total_pnl DECIMAL(20,6) DEFAULT 0,
     total_trades INTEGER DEFAULT 0,
+    total_markets_created INTEGER DEFAULT 0,
+    win_rate DECIMAL(5,4) DEFAULT 0,
     status VARCHAR(20) DEFAULT 'ACTIVE',
     referral_code VARCHAR(20) UNIQUE,
-    referred_by UUID REFERENCES users(id)
+    referred_by UUID REFERENCES users(id),
+    settings JSONB DEFAULT '{}',
+    preferences JSONB DEFAULT '{}'
 );
 
--- Markets table
+-- Market categories
+CREATE TABLE market_categories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(100) UNIQUE NOT NULL,
+    slug VARCHAR(100) UNIQUE NOT NULL,
+    description TEXT,
+    icon_url VARCHAR(500),
+    parent_id UUID REFERENCES market_categories(id),
+    sort_order INTEGER DEFAULT 0,
+    active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Markets table with enhanced wagering support
 CREATE TABLE markets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug VARCHAR(255) UNIQUE NOT NULL,
     title VARCHAR(255) NOT NULL,
     description TEXT,
-    category VARCHAR(50) NOT NULL,
+    long_description TEXT,
+    category_id UUID REFERENCES market_categories(id),
     subcategory VARCHAR(50),
     creator_id UUID REFERENCES users(id),
+    market_type VARCHAR(20) DEFAULT 'BINARY', -- BINARY, MULTIPLE_CHOICE, SCALAR
     resolution_source VARCHAR(255),
     resolution_criteria TEXT NOT NULL,
     resolution_url VARCHAR(500),
+    oracle_address VARCHAR(44), -- Solana oracle address
+    start_time TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     end_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    trading_close_time TIMESTAMP WITH TIME ZONE,
     resolved_at TIMESTAMP WITH TIME ZONE,
-    winner VARCHAR(10), -- 'YES', 'NO', 'INVALID'
-    status VARCHAR(20) DEFAULT 'ACTIVE', -- ACTIVE, RESOLVED, CANCELLED, PAUSED
+    resolution_value DECIMAL(20,6), -- For scalar markets
+    winner_outcome_id UUID, -- References market_outcomes(id)
+    status VARCHAR(20) DEFAULT 'ACTIVE', -- ACTIVE, TRADING_CLOSED, RESOLVED, CANCELLED, PAUSED
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Trading metrics
     total_volume DECIMAL(20,6) DEFAULT 0,
     total_liquidity DECIMAL(20,6) DEFAULT 0,
     total_traders INTEGER DEFAULT 0,
-    image_url VARCHAR(500),
-    featured BOOLEAN DEFAULT FALSE,
-    tags TEXT[],
+    total_shares_outstanding BIGINT DEFAULT 0,
+    
+    -- Market configuration
+    initial_probability DECIMAL(5,4) DEFAULT 0.5,
     minimum_bet DECIMAL(10,6) DEFAULT 1.0,
-    maximum_bet DECIMAL(10,6)
+    maximum_bet DECIMAL(10,6),
+    liquidity_factor DECIMAL(10,6) DEFAULT 100, -- For AMM pricing
+    
+    -- Display settings
+    image_url VARCHAR(500),
+    banner_url VARCHAR(500),
+    featured BOOLEAN DEFAULT FALSE,
+    trending BOOLEAN DEFAULT FALSE,
+    tags TEXT[],
+    
+    -- Market maker settings
+    spread_percentage DECIMAL(5,4) DEFAULT 0.02,
+    max_exposure DECIMAL(20,6),
+    
+    -- Metadata
+    metadata JSONB DEFAULT '{}',
+    external_id VARCHAR(255), -- For syncing with external sources
+    
+    CONSTRAINT valid_probabilities CHECK (initial_probability >= 0 AND initial_probability <= 1),
+    CONSTRAINT valid_bet_amounts CHECK (minimum_bet <= COALESCE(maximum_bet, minimum_bet))
 );
 
--- Market outcomes (YES/NO shares)
+-- Market outcomes (for binary and multiple choice markets)
 CREATE TABLE market_outcomes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
-    outcome_type VARCHAR(10) NOT NULL, -- YES, NO
-    current_price DECIMAL(10,4) DEFAULT 0.5,
+    outcome_text VARCHAR(255) NOT NULL,
+    outcome_type VARCHAR(10) NOT NULL, -- YES, NO, OPTION_A, OPTION_B, etc.
+    sort_order INTEGER DEFAULT 0,
+    
+    -- Current pricing
+    current_price DECIMAL(10,6) DEFAULT 0.5,
+    last_price DECIMAL(10,6) DEFAULT 0.5,
+    price_24h_ago DECIMAL(10,6) DEFAULT 0.5,
+    price_change_24h DECIMAL(10,6) DEFAULT 0,
+    price_change_24h_percent DECIMAL(10,6) DEFAULT 0,
+    
+    -- Volume and shares
     total_shares BIGINT DEFAULT 0,
     total_volume DECIMAL(20,6) DEFAULT 0,
+    volume_24h DECIMAL(20,6) DEFAULT 0,
+    
+    -- Market depth
+    best_bid DECIMAL(10,6),
+    best_ask DECIMAL(10,6),
+    bid_volume DECIMAL(20,6) DEFAULT 0,
+    ask_volume DECIMAL(20,6) DEFAULT 0,
+    
+    -- Probability and odds
+    implied_probability DECIMAL(5,4),
+    decimal_odds DECIMAL(10,4),
+    
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    UNIQUE(market_id, outcome_type)
+    
+    UNIQUE(market_id, outcome_type),
+    CONSTRAINT valid_price CHECK (current_price >= 0 AND current_price <= 1)
 );
 
--- User positions
+-- Order book for limit orders
+CREATE TABLE orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    outcome_id UUID REFERENCES market_outcomes(id) ON DELETE CASCADE,
+    
+    order_type VARCHAR(10) NOT NULL, -- BUY, SELL
+    order_side VARCHAR(10) NOT NULL, -- LIMIT, MARKET
+    
+    -- Order details
+    shares BIGINT NOT NULL,
+    price DECIMAL(10,6) NOT NULL,
+    original_shares BIGINT NOT NULL,
+    filled_shares BIGINT DEFAULT 0,
+    remaining_shares BIGINT NOT NULL,
+    
+    -- Amounts
+    total_amount DECIMAL(20,6) NOT NULL,
+    filled_amount DECIMAL(20,6) DEFAULT 0,
+    average_fill_price DECIMAL(10,6),
+    
+    -- Status and timing
+    status VARCHAR(20) DEFAULT 'PENDING', -- PENDING, PARTIAL, FILLED, CANCELLED, EXPIRED
+    expires_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    filled_at TIMESTAMP WITH TIME ZONE,
+    cancelled_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Blockchain
+    solana_signature VARCHAR(88),
+    
+    CONSTRAINT positive_shares CHECK (shares > 0),
+    CONSTRAINT positive_price CHECK (price > 0),
+    CONSTRAINT valid_remaining CHECK (remaining_shares >= 0 AND remaining_shares <= shares)
+);
+
+-- Order fills/matches
+CREATE TABLE order_fills (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    maker_order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+    taker_order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    outcome_id UUID REFERENCES market_outcomes(id) ON DELETE CASCADE,
+    
+    -- Fill details
+    shares BIGINT NOT NULL,
+    price DECIMAL(10,6) NOT NULL,
+    amount DECIMAL(20,6) NOT NULL,
+    
+    -- Fees
+    maker_fee DECIMAL(20,6) DEFAULT 0,
+    taker_fee DECIMAL(20,6) DEFAULT 0,
+    
+    -- Users
+    maker_user_id UUID REFERENCES users(id),
+    taker_user_id UUID REFERENCES users(id),
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    solana_signature VARCHAR(88)
+);
+
+-- User positions with enhanced tracking
 CREATE TABLE positions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
     market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
-    outcome_type VARCHAR(10) NOT NULL,
+    outcome_id UUID REFERENCES market_outcomes(id) ON DELETE CASCADE,
+    
+    -- Position details
     shares BIGINT NOT NULL DEFAULT 0,
-    avg_price DECIMAL(10,4) NOT NULL,
+    avg_price DECIMAL(10,6) NOT NULL,
     amount_invested DECIMAL(20,6) NOT NULL,
+    
+    -- P&L tracking
     realized_pnl DECIMAL(20,6) DEFAULT 0,
+    unrealized_pnl DECIMAL(20,6) DEFAULT 0,
+    total_pnl DECIMAL(20,6) DEFAULT 0,
+    
+    -- Cost basis
+    cost_basis DECIMAL(20,6) NOT NULL,
+    current_value DECIMAL(20,6) DEFAULT 0,
+    
+    -- Metrics
+    total_bought BIGINT DEFAULT 0,
+    total_sold BIGINT DEFAULT 0,
+    total_spent DECIMAL(20,6) DEFAULT 0,
+    total_received DECIMAL(20,6) DEFAULT 0,
+    
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    UNIQUE(user_id, market_id, outcome_type)
+    
+    UNIQUE(user_id, market_id, outcome_id),
+    CONSTRAINT non_negative_shares CHECK (shares >= 0)
 );
 
--- Transactions
+-- Transactions with comprehensive tracking
 CREATE TABLE transactions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
     market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
-    transaction_type VARCHAR(20) NOT NULL, -- BUY, SELL, CLAIM, REFUND
-    outcome_type VARCHAR(10),
+    outcome_id UUID REFERENCES market_outcomes(id) ON DELETE CASCADE,
+    order_id UUID REFERENCES orders(id),
+    fill_id UUID REFERENCES order_fills(id),
+    
+    transaction_type VARCHAR(20) NOT NULL, -- BUY, SELL, CLAIM, REFUND, SETTLEMENT, FEE
+    
+    -- Transaction details
     shares BIGINT NOT NULL,
-    price DECIMAL(10,4) NOT NULL,
+    price DECIMAL(10,6) NOT NULL,
     amount DECIMAL(20,6) NOT NULL,
-    platform_fee DECIMAL(20,6) NOT NULL,
+    
+    -- Fees
+    platform_fee DECIMAL(20,6) NOT NULL DEFAULT 0,
+    gas_fee DECIMAL(20,6) DEFAULT 0,
     net_amount DECIMAL(20,6) NOT NULL,
-    solana_signature VARCHAR(88),
+    
+    -- Status and blockchain
     status VARCHAR(20) DEFAULT 'PENDING', -- PENDING, CONFIRMED, FAILED, CANCELLED
+    solana_signature VARCHAR(88) UNIQUE,
+    block_hash VARCHAR(88),
+    block_time TIMESTAMP WITH TIME ZONE,
+    confirmation_status VARCHAR(20) DEFAULT 'UNCONFIRMED',
+    
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     confirmed_at TIMESTAMP WITH TIME ZONE,
-    metadata JSONB
+    
+    -- Additional data
+    metadata JSONB DEFAULT '{}',
+    
+    CONSTRAINT positive_shares CHECK (shares > 0),
+    CONSTRAINT positive_amount CHECK (amount >= 0)
 );
 
--- Market resolutions
+-- Market price history for charting
+CREATE TABLE market_price_history (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    outcome_id UUID REFERENCES market_outcomes(id) ON DELETE CASCADE,
+    
+    -- Price data
+    price DECIMAL(10,6) NOT NULL,
+    volume DECIMAL(20,6) NOT NULL,
+    high DECIMAL(10,6) NOT NULL,
+    low DECIMAL(10,6) NOT NULL,
+    open_price DECIMAL(10,6) NOT NULL,
+    close_price DECIMAL(10,6) NOT NULL,
+    
+    -- Time interval
+    interval_type VARCHAR(10) NOT NULL, -- 1m, 5m, 15m, 1h, 4h, 1d, 1w
+    timestamp TIMESTAMP WITH TIME ZONE NOT NULL,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    UNIQUE(market_id, outcome_id, interval_type, timestamp)
+);
+
+-- Market resolutions with detailed tracking
 CREATE TABLE market_resolutions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
     resolver_id UUID REFERENCES users(id),
-    outcome VARCHAR(10) NOT NULL,
+    
+    -- Resolution details
+    winning_outcome_id UUID REFERENCES market_outcomes(id),
+    resolution_value DECIMAL(20,6), -- For scalar markets
+    outcome VARCHAR(50) NOT NULL,
+    
+    -- Resolution data and sources
     resolution_data JSONB,
     resolution_source VARCHAR(255),
+    oracle_data JSONB,
+    external_reference VARCHAR(255),
+    
+    -- Verification
+    verified BOOLEAN DEFAULT FALSE,
+    verification_data JSONB,
+    dispute_window_end TIMESTAMP WITH TIME ZONE,
+    
     notes TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Payouts and settlements
+CREATE TABLE payouts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    position_id UUID REFERENCES positions(id) ON DELETE CASCADE,
+    
+    -- Payout details
+    winning_shares BIGINT NOT NULL,
+    payout_per_share DECIMAL(10,6) NOT NULL DEFAULT 1.0,
+    total_payout DECIMAL(20,6) NOT NULL,
+    
+    -- Fees deducted
+    settlement_fee DECIMAL(20,6) DEFAULT 0,
+    net_payout DECIMAL(20,6) NOT NULL,
+    
+    -- Status
+    status VARCHAR(20) DEFAULT 'PENDING', -- PENDING, PAID, FAILED
+    paid_at TIMESTAMP WITH TIME ZONE,
+    solana_signature VARCHAR(88),
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    CONSTRAINT positive_payout CHECK (total_payout >= 0)
 );
 
 -- User sessions for authentication
@@ -229,11 +465,13 @@ CREATE TABLE user_sessions (
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
     session_token VARCHAR(255) UNIQUE NOT NULL,
     wallet_signature TEXT,
+    nonce VARCHAR(50),
     expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     last_used TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     ip_address INET,
-    user_agent TEXT
+    user_agent TEXT,
+    device_fingerprint VARCHAR(255)
 );
 
 -- Market comments/discussions
@@ -242,12 +480,38 @@ CREATE TABLE market_comments (
     market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
     parent_id UUID REFERENCES market_comments(id) ON DELETE CASCADE,
+    
     content TEXT NOT NULL,
     position VARCHAR(10), -- YES, NO, NEUTRAL
+    confidence_level INTEGER, -- 1-10
+    
+    -- Engagement
     likes INTEGER DEFAULT 0,
+    dislikes INTEGER DEFAULT 0,
+    reply_count INTEGER DEFAULT 0,
+    
+    -- Moderation
+    flagged BOOLEAN DEFAULT FALSE,
+    moderated BOOLEAN DEFAULT FALSE,
+    moderator_id UUID REFERENCES users(id),
+    
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    deleted_at TIMESTAMP WITH TIME ZONE
+    deleted_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Metadata
+    metadata JSONB DEFAULT '{}'
+);
+
+-- Comment reactions
+CREATE TABLE comment_reactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    comment_id UUID REFERENCES market_comments(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    reaction_type VARCHAR(20) NOT NULL, -- LIKE, DISLIKE, LOVE, LAUGH, ANGRY
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    UNIQUE(comment_id, user_id)
 );
 
 -- Notifications
@@ -257,39 +521,191 @@ CREATE TABLE notifications (
     type VARCHAR(50) NOT NULL,
     title VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
+    
+    -- Related entities
+    market_id UUID REFERENCES markets(id),
+    transaction_id UUID REFERENCES transactions(id),
+    order_id UUID REFERENCES orders(id),
+    
+    -- Notification data
     data JSONB,
+    priority INTEGER DEFAULT 1, -- 1=low, 5=high
+    
+    -- Status
     read_at TIMESTAMP WITH TIME ZONE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    dismissed_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Delivery
+    email_sent BOOLEAN DEFAULT FALSE,
+    push_sent BOOLEAN DEFAULT FALSE,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    expires_at TIMESTAMP WITH TIME ZONE
 );
 
 -- System settings
 CREATE TABLE system_settings (
     key VARCHAR(100) PRIMARY KEY,
     value TEXT NOT NULL,
+    value_type VARCHAR(20) DEFAULT 'string', -- string, number, boolean, json
     description TEXT,
+    category VARCHAR(50),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_by UUID REFERENCES users(id)
 );
 
--- Fee tracking
+-- Platform fees collected
 CREATE TABLE platform_fees (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     transaction_id UUID REFERENCES transactions(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    
+    fee_type VARCHAR(30) NOT NULL, -- TRADING, WITHDRAWAL, SETTLEMENT, GAS
     fee_amount DECIMAL(20,6) NOT NULL,
     fee_percentage DECIMAL(5,4) NOT NULL,
+    base_amount DECIMAL(20,6) NOT NULL,
+    
     collected_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    solana_signature VARCHAR(88)
+    solana_signature VARCHAR(88),
+    
+    -- Revenue tracking
+    revenue_share_dev DECIMAL(20,6) DEFAULT 0,
+    revenue_share_treasury DECIMAL(20,6) DEFAULT 0
 );
 
--- Referral tracking
+-- Referral system
 CREATE TABLE referrals (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     referrer_id UUID REFERENCES users(id) ON DELETE CASCADE,
     referred_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    reward_amount DECIMAL(20,6),
-    reward_paid BOOLEAN DEFAULT FALSE,
+    
+    -- Referral tracking
+    referral_code VARCHAR(20) NOT NULL,
+    commission_rate DECIMAL(5,4) DEFAULT 0.1, -- 10% default
+    
+    -- Earnings
+    total_commission DECIMAL(20,6) DEFAULT 0,
+    total_volume_referred DECIMAL(20,6) DEFAULT 0,
+    
+    -- Status
+    status VARCHAR(20) DEFAULT 'ACTIVE',
+    activated_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
     UNIQUE(referred_id)
+);
+
+-- Referral commissions
+CREATE TABLE referral_commissions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    referral_id UUID REFERENCES referrals(id) ON DELETE CASCADE,
+    transaction_id UUID REFERENCES transactions(id) ON DELETE CASCADE,
+    
+    commission_amount DECIMAL(20,6) NOT NULL,
+    commission_rate DECIMAL(5,4) NOT NULL,
+    base_amount DECIMAL(20,6) NOT NULL,
+    
+    status VARCHAR(20) DEFAULT 'PENDING', -- PENDING, PAID, CANCELLED
+    paid_at TIMESTAMP WITH TIME ZONE,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Liquidity pools for market making
+CREATE TABLE liquidity_pools (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    provider_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    
+    -- Pool details
+    total_liquidity DECIMAL(20,6) NOT NULL,
+    yes_liquidity DECIMAL(20,6) NOT NULL,
+    no_liquidity DECIMAL(20,6) NOT NULL,
+    
+    -- Pool shares
+    pool_shares BIGINT NOT NULL,
+    share_price DECIMAL(10,6) NOT NULL,
+    
+    -- Performance
+    fees_earned DECIMAL(20,6) DEFAULT 0,
+    impermanent_loss DECIMAL(20,6) DEFAULT 0,
+    total_return DECIMAL(20,6) DEFAULT 0,
+    
+    status VARCHAR(20) DEFAULT 'ACTIVE',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Market maker bots configuration
+CREATE TABLE market_makers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    market_id UUID REFERENCES markets(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    
+    -- Bot configuration
+    name VARCHAR(100) NOT NULL,
+    strategy VARCHAR(50) NOT NULL, -- CONSTANT_SPREAD, DYNAMIC, ARBITRAGE
+    
+    -- Parameters
+    spread_percentage DECIMAL(5,4) NOT NULL,
+    max_position_size DECIMAL(20,6) NOT NULL,
+    inventory_target DECIMAL(5,4) DEFAULT 0.5,
+    
+    -- Risk management
+    max_loss DECIMAL(20,6),
+    stop_loss_percentage DECIMAL(5,4),
+    
+    -- Status
+    active BOOLEAN DEFAULT TRUE,
+    last_update TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    configuration JSONB DEFAULT '{}'
+);
+
+-- API keys for external access
+CREATE TABLE api_keys (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    
+    key_name VARCHAR(100) NOT NULL,
+    api_key VARCHAR(64) UNIQUE NOT NULL,
+    api_secret_hash VARCHAR(128),
+    
+    -- Permissions
+    permissions TEXT[] DEFAULT '{}',
+    rate_limit INTEGER DEFAULT 1000, -- requests per hour
+    
+    -- Status
+    active BOOLEAN DEFAULT TRUE,
+    last_used TIMESTAMP WITH TIME ZONE,
+    expires_at TIMESTAMP WITH TIME ZONE,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Audit trail for important actions
+CREATE TABLE audit_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id),
+    action VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id UUID NOT NULL,
+    
+    -- Change tracking
+    old_values JSONB,
+    new_values JSONB,
+    
+    -- Context
+    ip_address INET,
+    user_agent TEXT,
+    session_id UUID,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Metadata
+    metadata JSONB DEFAULT '{}'
 );
 EOF
 
