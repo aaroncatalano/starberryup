@@ -165,8 +165,18 @@ const mockMarkets = {
   ]
 };
 
-// Mock wallet state
+// Mock wallet state with context
+const WalletContext = React.createContext();
+
 const useMockWallet = () => {
+  const context = React.useContext(WalletContext);
+  if (!context) {
+    throw new Error('useMockWallet must be used within WalletContextProvider');
+  }
+  return context;
+};
+
+const WalletContextProvider = ({ children }) => {
   const [connected, setConnected] = useState(false);
   const [publicKey, setPublicKey] = useState(null);
 
@@ -180,7 +190,11 @@ const useMockWallet = () => {
     setPublicKey(null);
   };
 
-  return { connected, publicKey, connect, disconnect };
+  return (
+    <WalletContext.Provider value={{ connected, publicKey, connect, disconnect }}>
+      {children}
+    </WalletContext.Provider>
+  );
 };
 
 // Portfolio management
