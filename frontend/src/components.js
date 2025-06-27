@@ -176,7 +176,7 @@ const useMockWallet = () => {
   return context;
 };
 
-const WalletContextProvider = ({ children }) => {
+export const WalletContextProvider = ({ children }) => {
   const [connected, setConnected] = useState(false);
   const [publicKey, setPublicKey] = useState(null);
 
