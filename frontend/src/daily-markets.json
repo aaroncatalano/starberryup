@@ -100,9 +100,10 @@
       "Data sourced from official NFL API.",
       "Payouts distributed after game conclusion."
     ],
-    "resolved": false,
-    "winner": null,
-    "finalScore": null
+    "resolved": true,
+    "winner": "yes",
+    "finalScore": "Dallas Cowboys wins",
+    "resolvedAt": "2025-06-28T15:03:41.696Z"
   },
   {
     "id": "new-england-patriots-vs-buffalo-bills-9-2-2024",
