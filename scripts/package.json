@@ -1,19 +1,26 @@
 {
   "name": "predictmarket-automation",
-  "version": "1.0.0", 
+  "version": "1.0.0",
   "description": "Automated market creation and resolution for PredictVault",
   "main": "enhanced-market-cli.js",
   "scripts": {
     "bitcoin": "node enhanced-market-cli.js bitcoin-daily",
-    "nfl": "node enhanced-market-cli.js nfl-weekly", 
+    "nfl": "node enhanced-market-cli.js nfl-weekly",
     "resolve": "node enhanced-market-cli.js auto-resolve",
     "list": "node enhanced-market-cli.js list"
   },
   "dependencies": {
+    "@solana/spl-token": "^0.4.13",
     "@solana/web3.js": "^1.78.0",
     "axios": "^1.6.0"
   },
-  "keywords": ["solana", "prediction-markets", "automation", "bitcoin", "nfl"],
+  "keywords": [
+    "solana",
+    "prediction-markets",
+    "automation",
+    "bitcoin",
+    "nfl"
+  ],
   "author": "PredictVault",
   "license": "MIT"
 }
