@@ -1,22 +1,19 @@
 {
-  "name": "polymarket-cli",
-  "version": "1.0.0",
-  "description": "CLI tool for Polymarket daily operations",
-  "main": "market-cli.js",
+  "name": "predictmarket-automation",
+  "version": "1.0.0", 
+  "description": "Automated market creation and resolution for PredictVault",
+  "main": "enhanced-market-cli.js",
   "scripts": {
-    "create-daily": "node market-cli.js daily",
-    "auto-resolve": "node market-cli.js auto-resolve",
-    "list": "node market-cli.js list",
-    "price": "node market-cli.js price"
+    "bitcoin": "node enhanced-market-cli.js bitcoin-daily",
+    "nfl": "node enhanced-market-cli.js nfl-weekly", 
+    "resolve": "node enhanced-market-cli.js auto-resolve",
+    "list": "node enhanced-market-cli.js list"
   },
   "dependencies": {
-    "@solana/web3.js": "^1.87.6",
+    "@solana/web3.js": "^1.78.0",
     "axios": "^1.6.0"
   },
-  "bin": {
-    "polymarket": "./market-cli.js"
-  },
-  "keywords": ["polymarket", "cli", "crypto", "betting", "solana"],
-  "author": "Polymarket Dev",
+  "keywords": ["solana", "prediction-markets", "automation", "bitcoin", "nfl"],
+  "author": "PredictVault",
   "license": "MIT"
 }
