@@ -185,9 +185,10 @@
       "Data sourced from CoinGecko API.",
       "Payouts distributed immediately upon resolution."
     ],
-    "resolved": false,
-    "winner": null,
+    "resolved": true,
+    "winner": "yes",
     "basePrice": 107322,
-    "finalPrice": null
+    "finalPrice": 107324,
+    "resolvedAt": "2025-06-28T16:53:27.712Z"
   }
 ]
