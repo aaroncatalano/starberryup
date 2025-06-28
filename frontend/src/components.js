@@ -23,18 +23,34 @@ ChartJS.register(
   Legend
 );
 
-// Load markets from daily-markets.json
-const loadLiveMarkets = () => {
-  try {
-    return require('./daily-markets.json') || [];
-  } catch (error) {
-    console.log('No live markets file found, using mock data');
-    return [];
+// Live markets data (automatically updated)
+const liveMarkets = [
+  {
+    "id": "bitcoin-up-july-1",
+    "title": "Bitcoin Up or Down on July 1?",
+    "description": "Will Bitcoin be up for the day on July 1?",
+    "category": "Crypto",
+    "currentPrice": 65,
+    "volume": "$0",
+    "traders": 0,
+    "liquidity": "$0",
+    "endDate": "July 1 11:59 PM EST",
+    "icon": "₿",
+    "color": "orange",
+    "status": "active",
+    "type": "bitcoin_daily",
+    "rules": [
+      "Market resolves 'Yes' (65%) if Bitcoin price increases on July 1.",
+      "Price comparison: 12:01 AM vs 11:59 PM EST on the specified date.",
+      "Data sourced from CoinGecko API.",
+      "Payouts distributed immediately upon resolution."
+    ],
+    "resolved": false,
+    "winner": null,
+    "basePrice": 107324
   }
-};
+];
 
-// Mock markets data + Live markets
-const liveMarkets = loadLiveMarkets();
 const mockMarkets = {
   crypto: [
     ...liveMarkets.filter(m => m.category === 'Crypto'),
