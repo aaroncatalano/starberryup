@@ -303,8 +303,9 @@ const getGameDate = (week, gameIndex) => {
 
 // CLI Commands
 const commands = {
-  'bitcoin-daily': async () => {
-    await createDailyBitcoin();
+  'bitcoin-daily': async (args) => {
+    const customDate = args[0];
+    await createDailyBitcoin(customDate);
   },
   
   'nfl-weekly': async (args) => {
