@@ -212,6 +212,11 @@ const resolveBitcoinMarket = async (marketId) => {
     console.log(`   Base: $${market.basePrice} → Final: $${currentPrice}`);
     console.log(`💰 Initiating payouts for ${market.winner.toUpperCase()} positions...`);
     
+    // Execute Solana payouts
+    const SolanaPayoutHandler = require('./solana-payout');
+    const payoutHandler = new SolanaPayoutHandler();
+    await payoutHandler.processPayouts(marketId);
+    
   } catch (error) {
     console.error('❌ Error resolving Bitcoin market:', error);
   }
