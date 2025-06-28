@@ -122,7 +122,7 @@ const getBitcoinPrice = async () => {
 // Core functions
 const createDailyBitcoin = async (targetDate = null) => {
   const date = targetDate || getNextTradingDay();
-  const dateStr = formatDateForMarket(date);
+  const dateStr = targetDate || formatDateForMarket(date);
   
   console.log(`🟠 Creating Bitcoin market for ${dateStr}...`);
   
