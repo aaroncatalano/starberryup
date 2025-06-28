@@ -70,10 +70,11 @@
       "Data sourced from CoinGecko API.",
       "Payouts distributed immediately upon resolution."
     ],
-    "resolved": false,
-    "winner": null,
+    "resolved": true,
+    "winner": "yes",
     "basePrice": 107232,
-    "finalPrice": null
+    "finalPrice": 107233,
+    "resolvedAt": "2025-06-28T15:03:49.023Z"
   },
   {
     "id": "dallas-cowboys-vs-philadelphia-eagles-9-1-2024",
