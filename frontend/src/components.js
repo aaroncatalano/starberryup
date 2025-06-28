@@ -318,6 +318,9 @@ export const TradingInterface = ({ market }) => {
   const { connected } = useMockWallet();
   const { executeTransaction } = useMockTransactions();
 
+  // Debug wallet state
+  console.log('TradingInterface - connected:', connected);
+
   const handleTrade = async () => {
     if (!connected) {
       alert('Please connect your wallet first!');
