@@ -74,5 +74,92 @@
     "winner": null,
     "basePrice": 107232,
     "finalPrice": null
+  },
+  {
+    "id": "dallas-cowboys-vs-philadelphia-eagles-9-1-2024",
+    "title": "Dallas Cowboys vs Philadelphia Eagles - 9/1/2024",
+    "description": "Will Dallas Cowboys beat Philadelphia Eagles on 9/1/2024?",
+    "category": "Sports",
+    "currentPrice": 50,
+    "volume": "$0",
+    "traders": 0,
+    "liquidity": "$0",
+    "endDate": "9/1/2024",
+    "icon": "🏈",
+    "color": "blue",
+    "status": "active",
+    "createdAt": "2025-06-28T15:03:15.190Z",
+    "type": "nfl_weekly",
+    "teams": {
+      "team1": "Dallas Cowboys",
+      "team2": "Philadelphia Eagles"
+    },
+    "rules": [
+      "Market resolves 'Yes' if Dallas Cowboys wins the game.",
+      "Based on final score at end of regulation + overtime.",
+      "Data sourced from official NFL API.",
+      "Payouts distributed after game conclusion."
+    ],
+    "resolved": false,
+    "winner": null,
+    "finalScore": null
+  },
+  {
+    "id": "new-england-patriots-vs-buffalo-bills-9-2-2024",
+    "title": "New England Patriots vs Buffalo Bills - 9/2/2024",
+    "description": "Will New England Patriots beat Buffalo Bills on 9/2/2024?",
+    "category": "Sports",
+    "currentPrice": 50,
+    "volume": "$0",
+    "traders": 0,
+    "liquidity": "$0",
+    "endDate": "9/2/2024",
+    "icon": "🏈",
+    "color": "blue",
+    "status": "active",
+    "createdAt": "2025-06-28T15:03:15.190Z",
+    "type": "nfl_weekly",
+    "teams": {
+      "team1": "New England Patriots",
+      "team2": "Buffalo Bills"
+    },
+    "rules": [
+      "Market resolves 'Yes' if New England Patriots wins the game.",
+      "Based on final score at end of regulation + overtime.",
+      "Data sourced from official NFL API.",
+      "Payouts distributed after game conclusion."
+    ],
+    "resolved": false,
+    "winner": null,
+    "finalScore": null
+  },
+  {
+    "id": "green-bay-packers-vs-chicago-bears-9-3-2024",
+    "title": "Green Bay Packers vs Chicago Bears - 9/3/2024",
+    "description": "Will Green Bay Packers beat Chicago Bears on 9/3/2024?",
+    "category": "Sports",
+    "currentPrice": 50,
+    "volume": "$0",
+    "traders": 0,
+    "liquidity": "$0",
+    "endDate": "9/3/2024",
+    "icon": "🏈",
+    "color": "blue",
+    "status": "active",
+    "createdAt": "2025-06-28T15:03:15.190Z",
+    "type": "nfl_weekly",
+    "teams": {
+      "team1": "Green Bay Packers",
+      "team2": "Chicago Bears"
+    },
+    "rules": [
+      "Market resolves 'Yes' if Green Bay Packers wins the game.",
+      "Based on final score at end of regulation + overtime.",
+      "Data sourced from official NFL API.",
+      "Payouts distributed after game conclusion."
+    ],
+    "resolved": false,
+    "winner": null,
+    "finalScore": null
   }
 ]
