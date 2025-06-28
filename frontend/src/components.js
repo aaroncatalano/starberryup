@@ -268,6 +268,9 @@ export const WalletButton = () => {
   const { connected, publicKey, connect, disconnect } = useMockWallet();
   const [isConnecting, setIsConnecting] = useState(false);
 
+  // Debug wallet state
+  console.log('WalletButton - connected:', connected, 'publicKey:', publicKey);
+
   const handleConnect = async () => {
     setIsConnecting(true);
     try {
