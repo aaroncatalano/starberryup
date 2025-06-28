@@ -23,28 +23,21 @@ ChartJS.register(
   Legend
 );
 
-// Mock markets data
+// Load markets from daily-markets.json
+const loadLiveMarkets = () => {
+  try {
+    return require('./daily-markets.json') || [];
+  } catch (error) {
+    console.log('No live markets file found, using mock data');
+    return [];
+  }
+};
+
+// Mock markets data + Live markets
+const liveMarkets = loadLiveMarkets();
 const mockMarkets = {
   crypto: [
-    {
-      id: 'bitcoin-may-29',
-      title: "Bitcoin Up or Down on May 29?",
-      description: "Will Bitcoin be up for the day.",
-      category: 'Crypto',
-      currentPrice: 67,
-      volume: "$2,347,892",
-      traders: 1432,
-      liquidity: "$2,567,890",
-      endDate: "May 29, 2024 12:00 PM EST",
-      icon: "₿",
-      color: "orange",
-      rules: [
-        "The market will resolve to 'Up' if the Bitcoin price is above $65,000 on May 29, 2024 at 12:00 PM EST.",
-        "Price data will be sourced from CoinGecko API.",
-        "Market will resolve within 1 hour of the specified time.",
-        "In case of technical issues, resolution may be delayed but will use the price at the exact specified time."
-      ]
-    },
+    ...liveMarkets.filter(m => m.category === 'Crypto'),
     {
       id: 'ethereum-june-1',
       title: "Ethereum Above $3,500 by June 1?",
@@ -56,55 +49,11 @@ const mockMarkets = {
       liquidity: "$1,876,543",
       endDate: "June 1, 2024 12:00 PM EST",
       icon: "Ξ",
-      color: "blue",
-      rules: [
-        "Market resolves based on Ethereum price at June 1, 2024 12:00 PM EST.",
-        "Price sourced from multiple exchanges including Coinbase and Binance.",
-        "Must be above $3,500 to resolve as 'Yes'.",
-        "Any network downtime will not affect price resolution."
-      ]
-    },
-    {
-      id: 'solana-surge',
-      title: "Solana to Hit $200 This Month?",
-      description: "Will Solana reach $200 before the end of May 2024?",
-      category: 'Crypto',
-      currentPrice: 78,
-      volume: "$892,156",
-      traders: 654,
-      liquidity: "$1,234,567",
-      endDate: "May 31, 2024 11:59 PM EST",
-      icon: "◎",
-      color: "purple",
-      rules: [
-        "Market resolves 'Yes' if Solana hits $200 at any point before May 31, 2024 11:59 PM EST.",
-        "Price tracked continuously from multiple DEXs and CEXs.",
-        "Must sustain $200 for at least 5 minutes to count.",
-        "Final resolution based on CoinMarketCap data."
-      ]
+      color: "blue"
     }
   ],
   sports: [
-    {
-      id: 'nfl-cowboys-eagles-sept-4',
-      title: "Cowboys vs Eagles - September 4th",
-      description: "Will Dallas Cowboys beat Philadelphia Eagles on September 4, 2024?",
-      category: 'Sports',
-      currentPrice: 70,
-      volume: "$4,789,234",
-      traders: 3542,
-      liquidity: "$6,789,123",
-      endDate: "September 4, 2024 8:00 PM EST",
-      icon: "🏈",
-      color: "blue",
-      rules: [
-        "Market resolves 'Yes' if Dallas Cowboys win the game on September 4, 2024.",
-        "Must be the final score at the end of regulation time.",
-        "Overtime results count towards final resolution.",
-        "Resolution based on official NFL game results.",
-        "Game postponement will extend market deadline accordingly."
-      ]
-    },
+    ...liveMarkets.filter(m => m.category === 'Sports'),
     {
       id: 'nba-finals-2024',
       title: "Warriors Win NBA Finals 2024?",
@@ -116,51 +65,7 @@ const mockMarkets = {
       liquidity: "$4,567,890",
       endDate: "June 20, 2024",
       icon: "🏀",
-      color: "orange",
-      rules: [
-        "Market resolves 'Yes' if Golden State Warriors win the 2024 NBA Finals.",
-        "Must win the championship series (best of 7).",
-        "Resolution based on official NBA announcement.",
-        "No partial wins - must win the entire Finals series."
-      ]
-    },
-    {
-      id: 'olympics-swimming-record',
-      title: "New Swimming World Record at Paris 2024?",
-      description: "Will a new swimming world record be set at Paris Olympics 2024?",
-      category: 'Sports',
-      currentPrice: 72,
-      volume: "$1,987,654",
-      traders: 1234,
-      liquidity: "$2,345,678",
-      endDate: "August 11, 2024",
-      icon: "🏊",
-      color: "blue",
-      rules: [
-        "Market resolves 'Yes' if any swimming world record is broken during Paris 2024 Olympics.",
-        "Must be officially recognized by World Aquatics (formerly FINA).",
-        "Includes all swimming events in the Olympics program.",
-        "Relay and individual events both count towards resolution."
-      ]
-    },
-    {
-      id: 'usa-world-cup-qualifier',
-      title: "USA Qualifies for World Cup 2026?",
-      description: "Will the USA qualify for the 2026 World Cup?",
-      category: 'Sports',
-      currentPrice: 89,
-      volume: "$2,567,890",
-      traders: 1876,
-      liquidity: "$3,234,567",
-      endDate: "March 2026",
-      icon: "⚽",
-      color: "green",
-      rules: [
-        "Market resolves 'Yes' if USA qualifies for 2026 World Cup.",
-        "As host nation, USA automatically qualifies.",
-        "Market considers any format changes by FIFA.",
-        "Resolution based on official FIFA qualification announcement."
-      ]
+      color: "orange"
     }
   ]
 };
