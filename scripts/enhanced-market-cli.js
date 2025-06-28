@@ -246,6 +246,11 @@ const resolveNFLMarket = async (marketId, winningTeam) => {
   console.log(`✅ NFL market resolved:`);
   console.log(`   Winner: ${winningTeam} (${winner.toUpperCase()})`);
   console.log(`💰 Initiating payouts for ${winner.toUpperCase()} positions...`);
+  
+  // Execute Solana payouts
+  const SolanaPayoutHandler = require('./solana-payout');
+  const payoutHandler = new SolanaPayoutHandler();
+  await payoutHandler.processPayouts(marketId);
 };
 
 const autoResolve = async () => {
