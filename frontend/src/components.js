@@ -343,9 +343,37 @@ export const TradingInterface = ({ market }) => {
 
     setIsLoading(true);
     try {
-      const result = await executeTransaction(amountValue, market.id, outcome);
-      alert(`✅ Mock transaction successful!\nSignature: ${result.signature}\nShares received: ${result.shares}\n\n4% fee (${fee} USDC) deducted for demo.`);
+      // Simulate Phantom wallet confirmation
+      const confirmed = window.confirm(
+        `🦊 Phantom Wallet\n\n` +
+        `Transaction Details:\n` +
+        `• Market: ${market.title}\n` +
+        `• Position: ${outcome.toUpperCase()}\n` +
+        `• Amount: ${amountValue} USDC\n` +
+        `• Fee (4%): ${fee} USDC\n` +
+        `• Net Amount: ${netAmount} USDC\n\n` +
+        `Approve this transaction?`
+      );
+      
+      if (!confirmed) {
+        setIsLoading(false);
+        return;
+      }
+      
+      // Execute transaction with Solana integration
+      const WageringHandler = require('../../scripts/wagering-handler');
+      const handler = new WageringHandler();
+      
+      const result = await handler.executeWager(
+        publicKey.toString(), 
+        amountValue, 
+        market.id, 
+        outcome
+      );
+      
+      alert(`✅ Transaction Successful!\n\nSignature: ${result.signature}\nNet Amount: ${netAmount} USDC\nFee Sent: ${fee} USDC`);
       setAmount('');
+      
     } catch (error) {
       alert(`❌ Transaction failed: ${error.message}`);
     }
