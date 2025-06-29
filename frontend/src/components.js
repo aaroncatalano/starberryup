@@ -491,7 +491,12 @@ export const TradingInterface = ({ market }) => {
         )}
 
         <div>
-          <button onClick={() => alert('BASIC BUTTON WORKS!')}>BASIC TEST</button>
+          <button 
+            onClick={() => alert('BASIC BUTTON WORKS!')}
+            className="w-full py-2 px-4 bg-blue-600 text-white rounded mb-2"
+          >
+            BASIC TEST
+          </button>
           <button
             onClick={() => {
               console.log('Button clicked!');
