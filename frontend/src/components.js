@@ -314,15 +314,114 @@ export const WalletButton = () => {
 
 // Trading Interface Component
 export const TradingInterface = ({ market }) => {
+  const [amount, setAmount] = useState('');
+  const [outcome, setOutcome] = useState('yes');
+  const [isLoading, setIsLoading] = useState(false);
+  const { connected, publicKey } = useMockWallet();
+  const { executeTransaction } = useMockTransactions();
+
+  const handleTrade = async () => {
+    console.log('🦊 Phantom Wallet Transaction Initiated');
+    
+    if (!connected) {
+      console.log('❌ Wallet not connected');
+      return;
+    }
+    
+    if (!amount || parseFloat(amount) <= 0) {
+      console.log('❌ Invalid amount');
+      return;
+    }
+
+    const amountValue = parseFloat(amount);
+    const fee = (amountValue * 0.04).toFixed(2);
+    const netAmount = (amountValue * 0.96).toFixed(2);
+
+    console.log(`💰 Transaction Details:
+    Market: ${market.title}
+    Position: ${outcome.toUpperCase()}
+    Amount: ${amountValue} USDC
+    Fee (4%): ${fee} USDC
+    Net: ${netAmount} USDC`);
+
+    const confirmed = window.confirm(`Confirm ${outcome.toUpperCase()} bet for ${amountValue} USDC?`);
+    
+    if (!confirmed) {
+      console.log('❌ Transaction cancelled');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const result = await executeTransaction(amountValue, market.id, outcome);
+      console.log(`✅ Transaction Success! Signature: ${result.signature}`);
+      setAmount('');
+    } catch (error) {
+      console.log(`❌ Transaction failed: ${error.message}`);
+    }
+    setIsLoading(false);
+  };
+
+  const fee = amount ? (parseFloat(amount) * 0.04).toFixed(2) : '0.00';
+
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <h3>SIMPLE TEST</h3>
-      <button 
-        onClick={() => console.log('🔥 BUTTON CLICKED SUCCESSFULLY!')}
-        style={{backgroundColor: 'red', color: 'white', padding: '10px'}}
-      >
-        CLICK ME
-      </button>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Outcome</label>
+          <div className="flex space-x-2">
+            <button
+              onClick={() => setOutcome('yes')}
+              className={`flex-1 py-3 px-4 rounded-lg border-2 ${
+                outcome === 'yes' ? 'border-green-500 bg-green-50' : 'border-gray-200'
+              }`}
+            >
+              Yes {market.currentPrice}%
+            </button>
+            <button
+              onClick={() => setOutcome('no')}
+              className={`flex-1 py-3 px-4 rounded-lg border-2 ${
+                outcome === 'no' ? 'border-red-500 bg-red-50' : 'border-gray-200'
+              }`}
+            >
+              No {100 - market.currentPrice}%
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Amount (USDC)</label>
+          <input
+            type="number"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="Enter amount"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+          />
+        </div>
+
+        {amount && (
+          <div className="bg-yellow-50 p-3 rounded text-sm">
+            <div>Amount: {amount} USDC</div>
+            <div>Fee (4%): {fee} USDC</div>
+            <div>Net: {(parseFloat(amount) * 0.96).toFixed(2)} USDC</div>
+          </div>
+        )}
+
+        <button
+          onClick={handleTrade}
+          disabled={!connected || !amount || isLoading}
+          className={`w-full py-3 px-4 rounded-lg font-semibold ${
+            connected && amount && !isLoading
+              ? outcome === 'yes' 
+                ? 'bg-green-600 text-white' 
+                : 'bg-red-600 text-white'
+              : 'bg-gray-400 text-white'
+          }`}
+        >
+          {isLoading ? 'Processing...' : `Buy ${outcome.toUpperCase()}`}
+        </button>
+      </div>
     </div>
   );
 };
