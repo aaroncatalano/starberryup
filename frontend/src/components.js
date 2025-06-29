@@ -190,15 +190,30 @@ const useMockTransactions = () => {
       await solana.connect();
       console.log('🦊 Phantom wallet connected:', solana.publicKey.toString());
 
-      // Simulate USDC transfer (in production, use actual SPL token transfer)
-      const transaction = {
-        feePayer: solana.publicKey,
-        instructions: [], // Would contain USDC transfer instructions
-      };
+      // Create proper Solana transaction
+      const { Connection, Transaction, SystemProgram, PublicKey } = window.solanaWeb3;
+      
+      if (!Connection) {
+        console.log('⚠️ Solana Web3 not available, using simple transaction');
+        // Simple transaction for demo
+        const signature = await solana.signMessage(new TextEncoder().encode('PredictVault bet: ' + amount + ' USDC'));
+        console.log('✅ Message signed:', signature);
+        return { signature: signature.toString(), shares };
+      }
+
+      const connection = new Connection('https://api.devnet.solana.com');
+      const transaction = new Transaction();
+      
+      // Add simple SOL transfer as demo (0.001 SOL)
+      transaction.add(
+        SystemProgram.transfer({
+          fromPubkey: solana.publicKey,
+          toPubkey: new PublicKey('A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ'),
+          lamports: 1000000, // 0.001 SOL
+        })
+      );
 
       console.log('📤 Sending transaction to Phantom...');
-      
-      // Request signature from Phantom
       const signature = await solana.signAndSendTransaction(transaction);
       console.log('✅ Real Phantom signature:', signature);
 
