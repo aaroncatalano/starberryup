@@ -490,16 +490,19 @@ export const TradingInterface = ({ market }) => {
           </div>
         )}
 
-        <button
-          onClick={() => {
-            console.log('Button clicked!');
-            handleTrade();
-          }}
-          disabled={false}
-          className="w-full py-3 px-4 rounded-lg font-semibold bg-green-600 hover:bg-green-700 text-white"
-        >
-          Buy {outcome.toUpperCase()} - TEST
-        </button>
+        <div>
+          <button onClick={() => alert('BASIC BUTTON WORKS!')}>BASIC TEST</button>
+          <button
+            onClick={() => {
+              console.log('Button clicked!');
+              handleTrade();
+            }}
+            disabled={false}
+            className="w-full py-3 px-4 rounded-lg font-semibold bg-green-600 hover:bg-green-700 text-white"
+          >
+            Buy {outcome.toUpperCase()} - TEST
+          </button>
+        </div>
 
         {amount && (
           <div className="text-sm text-gray-600 space-y-1">
