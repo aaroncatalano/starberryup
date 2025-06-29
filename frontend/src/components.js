@@ -486,16 +486,16 @@ export const TradingInterface = ({ market }) => {
 
         <button
           onClick={handleTrade}
-          disabled={isLoading || !connected}
+          disabled={isLoading || !connected || !amount}
           className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors disabled:opacity-50 ${
-            connected
+            connected && amount
               ? outcome === 'yes'
                 ? 'bg-green-600 hover:bg-green-700 text-white'
                 : 'bg-red-600 hover:bg-red-700 text-white'
-              : 'bg-purple-600 hover:bg-purple-700 text-white'
+              : 'bg-gray-400 text-white cursor-not-allowed'
           }`}
         >
-          {isLoading ? 'Processing...' : connected ? `${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} ${outcome.toUpperCase()}` : 'Connect to Trade'}
+          {isLoading ? 'Processing...' : connected ? `Buy ${outcome.toUpperCase()}` : 'Connect to Trade'}
         </button>
 
         {amount && (
