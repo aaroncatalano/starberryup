@@ -318,7 +318,7 @@ export const TradingInterface = ({ market }) => {
   const [amount, setAmount] = useState('');
   const [outcome, setOutcome] = useState('yes');
   const [isLoading, setIsLoading] = useState(false);
-  const { connected } = useMockWallet();
+  const { connected, publicKey } = useMockWallet();
   const { executeTransaction } = useMockTransactions();
 
   // Debug wallet state
