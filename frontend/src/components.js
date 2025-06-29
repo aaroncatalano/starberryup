@@ -325,6 +325,8 @@ export const TradingInterface = ({ market }) => {
   console.log('TradingInterface - connected:', connected);
 
   const handleTrade = async () => {
+    alert('🔥 Buy button clicked!'); // Test if function is called
+    
     console.log('handleTrade called - connected:', connected, 'amount:', amount);
     
     if (!connected) {
