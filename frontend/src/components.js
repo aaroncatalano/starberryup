@@ -344,12 +344,7 @@ export const TradingInterface = ({ market }) => {
     Fee (4%): ${fee} USDC
     Net: ${netAmount} USDC`);
 
-    const confirmed = window.confirm(`Confirm ${outcome.toUpperCase()} bet for ${amountValue} USDC?`);
-    
-    if (!confirmed) {
-      console.log('❌ Transaction cancelled');
-      return;
-    }
+    console.log('✅ Auto-confirming transaction (sandbox mode)');
 
     setIsLoading(true);
     try {
