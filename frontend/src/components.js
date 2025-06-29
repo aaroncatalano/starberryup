@@ -325,6 +325,8 @@ export const TradingInterface = ({ market }) => {
   console.log('TradingInterface - connected:', connected);
 
   const handleTrade = async () => {
+    console.log('handleTrade called - connected:', connected, 'amount:', amount);
+    
     if (!connected) {
       alert('Please connect your wallet first!');
       return;
