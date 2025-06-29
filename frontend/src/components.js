@@ -314,6 +314,8 @@ export const WalletButton = () => {
 
 // Trading Interface Component
 export const TradingInterface = ({ market }) => {
+  alert('TradingInterface component loaded!'); // Test if component renders
+  
   const [activeTab, setActiveTab] = useState('buy');
   const [amount, setAmount] = useState('');
   const [outcome, setOutcome] = useState('yes');
