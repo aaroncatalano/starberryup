@@ -318,7 +318,7 @@ export const TradingInterface = ({ market }) => {
     <div className="bg-white rounded-lg border border-gray-200 p-6">
       <h3>SIMPLE TEST</h3>
       <button 
-        onClick={() => alert('WORKS!')}
+        onClick={() => console.log('🔥 BUTTON CLICKED SUCCESSFULLY!')}
         style={{backgroundColor: 'red', color: 'white', padding: '10px'}}
       >
         CLICK ME
