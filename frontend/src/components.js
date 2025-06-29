@@ -190,31 +190,11 @@ const useMockTransactions = () => {
       await solana.connect();
       console.log('🦊 Phantom wallet connected:', solana.publicKey.toString());
 
-      // Create proper Solana transaction
-      const { Connection, Transaction, SystemProgram, PublicKey } = window.solanaWeb3;
-      
-      if (!Connection) {
-        console.log('⚠️ Solana Web3 not available, using simple transaction');
-        // Simple transaction for demo
-        const signature = await solana.signMessage(new TextEncoder().encode('PredictVault bet: ' + amount + ' USDC'));
-        console.log('✅ Message signed:', signature);
-        return { signature: signature.toString(), shares };
-      }
-
-      const connection = new Connection('https://api.devnet.solana.com');
-      const transaction = new Transaction();
-      
-      // Add simple SOL transfer as demo (0.001 SOL)
-      transaction.add(
-        SystemProgram.transfer({
-          fromPubkey: solana.publicKey,
-          toPubkey: new PublicKey('A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ'),
-          lamports: 1000000, // 0.001 SOL
-        })
-      );
-
-      console.log('📤 Sending transaction to Phantom...');
-      const signature = await solana.signAndSendTransaction(transaction);
+      // Use simple message signing (works without Web3 library)
+      console.log('📤 Requesting Phantom signature...');
+      const message = `PredictVault Bet: ${amount} USDC on ${outcome.toUpperCase()} for ${marketId}`;
+      const encodedMessage = new TextEncoder().encode(message);
+      const signature = await solana.signMessage(encodedMessage);
       console.log('✅ Real Phantom signature:', signature);
 
       const shares = Math.floor((amount * 0.96) / (outcome === 'yes' ? 0.67 : 0.33));
