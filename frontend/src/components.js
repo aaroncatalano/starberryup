@@ -26,6 +26,22 @@ ChartJS.register(
 // Live markets data (automatically updated)
 const liveMarkets = [
   {
+    "id": "bitcoin-up-july-1",
+    "title": "Bitcoin Up or Down on July 1?",
+    "description": "Will Bitcoin be up for the day on July 1?",
+    "category": "Crypto",
+    "currentPrice": 65,
+    "volume": "$0",
+    "traders": 0,
+    "liquidity": "$0",
+    "endDate": "July 1 11:59 PM EST",
+    "icon": "₿",
+    "color": "orange",
+    "status": "active",
+    "type": "bitcoin_daily",
+    "basePrice": 107324
+  },
+  {
     "id": "bitcoin-up-july-5",
     "title": "Bitcoin Up or Down on July 5?",
     "description": "Will Bitcoin be up for the day on July 5?",
@@ -39,14 +55,6 @@ const liveMarkets = [
     "color": "orange",
     "status": "active",
     "type": "bitcoin_daily",
-    "rules": [
-      "Market resolves 'Yes' (65%) if Bitcoin price increases on July 5.",
-      "Price comparison: 12:01 AM vs 11:59 PM EST on the specified date.",
-      "Data sourced from CoinGecko API.",
-      "Payouts distributed immediately upon resolution."
-    ],
-    "resolved": false,
-    "winner": null,
     "basePrice": 105680
   }
 ];
