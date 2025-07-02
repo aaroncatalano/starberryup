@@ -253,7 +253,7 @@ export const Header = () => {
               <Link to="/sports" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
                 Sports
               </Link>
-              <Link to="/how-to" className="text-gray-500 hover:text-purple-600 px-3 py-2 text-sm font-medium">
+              <Link to="/how-to" className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 text-sm font-medium rounded">
                 How To
               </Link>
               {connected && (
