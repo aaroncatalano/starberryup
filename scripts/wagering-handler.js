@@ -6,7 +6,7 @@ const { TOKEN_PROGRAM_ID, createTransferInstruction, getAssociatedTokenAddress }
 const CONFIG = {
   RPC_URL: 'https://api.devnet.solana.com',
   DEV_WALLET: 'A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ',
-  USDC_MINT: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  USDC_MINT: 'Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr', // Testnet USDC
   FEE_RATE: 0.04 // 4%
 };
 
