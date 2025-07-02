@@ -14,7 +14,7 @@ const axios = require('axios');
 const CONFIG = {
   RPC_URL: 'https://api.devnet.solana.com',
   DEV_WALLET: 'A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ',
-  USDC_MINT: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  USDC_MINT: 'Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr', // Testnet USDC
   BITCOIN_API: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd',
   NFL_API: 'https://api.sportsdata.io/v3/nfl/scores/json/ScoresByWeek/2024REG/{week}', // Placeholder
   MARKETS_FILE: path.join(__dirname, '..', 'frontend', 'src', 'daily-markets.json')
