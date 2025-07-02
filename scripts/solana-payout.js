@@ -7,7 +7,7 @@ const fs = require('fs');
 const CONFIG = {
   RPC_URL: 'https://api.devnet.solana.com',
   DEV_WALLET: 'A7GZMJLFzGSPn1nYHsGhLbU5pby4q96AessVHn5qVXFZ',
-  USDC_MINT: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  USDC_MINT: 'Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr', // Testnet USDC
   MARKETS_FILE: '../frontend/src/daily-markets.json'
 };
 
