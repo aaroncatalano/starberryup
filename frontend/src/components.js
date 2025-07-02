@@ -679,63 +679,109 @@ export const HowToGuide = () => {
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">How to Use PredictVault</h1>
           <p className="text-xl text-gray-600">
-            Your complete guide to prediction markets, USDC betting, and portfolio management
+            Your complete guide to prediction markets, testnet USDC betting, and wagering
           </p>
         </div>
 
-        {/* Getting Started */}
+        {/* About PredictVault */}
         <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
           <div className="flex items-center mb-6">
             <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center shadow-lg opacity-90 mr-4">
-              <span className="text-white font-bold">🚀</span>
+              <span className="text-white font-bold">P</span>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900">Getting Started</h2>
+            <h2 className="text-2xl font-bold text-gray-900">About PredictVault</h2>
+          </div>
+          
+          <div className="space-y-4">
+            <p className="text-gray-700">
+              PredictVault is a decentralized prediction market platform built on Solana. Users can bet on future events 
+              using testnet USDC tokens, including daily Bitcoin price movements and NFL games.
+            </p>
+            <p className="text-gray-700">
+              Our platform features automated market creation, real-time price feeds, and instant payouts upon event resolution.
+            </p>
+          </div>
+        </div>
+
+        {/* How to Wager */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">🎯</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">How to Wager</h2>
           </div>
           
           <div className="space-y-6">
             <div className="border-l-4 border-purple-500 pl-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">1. Connect Your Phantom Wallet</h3>
-              <p className="text-gray-700 mb-3">
-                Click the "Connect Wallet (Demo)" button in the top right corner. In demo mode, this simulates wallet connection. 
-                For production, you'll need <a href="https://phantom.app/" target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:text-purple-800 underline">Phantom wallet</a>.
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Step 1: Connect Phantom Wallet</h3>
+              <p className="text-gray-700">
+                Click "Connect Wallet (Demo)" and approve the connection. Ensure your Phantom wallet has testnet USDC tokens.
               </p>
             </div>
 
             <div className="border-l-4 border-purple-500 pl-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">2. Fund Your Wallet with USDC</h3>
-              <p className="text-gray-700 mb-3">
-                PredictVault uses USDC (USD Coin) as the betting currency. Make sure you have USDC in your Phantom wallet before placing bets.
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Step 2: Select a Market</h3>
+              <p className="text-gray-700">
+                Browse active markets on the homepage. Click on any event (like "Bitcoin Up or Down on July 5?") to view details.
               </p>
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <p className="text-blue-800 text-sm">
-                  <strong>USDC Address:</strong> EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v<br/>
-                  You can buy USDC on exchanges like Coinbase, Binance, or swap SOL for USDC on Jupiter.
-                </p>
-              </div>
+            </div>
+
+            <div className="border-l-4 border-purple-500 pl-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Step 3: Place Your Bet</h3>
+              <p className="text-gray-700">
+                Choose "Yes" or "No", enter your wager amount in USDC, and click "Buy YES" or "Buy NO". 
+                Confirm the transaction in your Phantom wallet.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Fees and Costs */}
+        {/* USDC Token Info */}
+        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg mr-4">
+              <span className="text-white font-bold">💰</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">Testnet USDC Token</h2>
+          </div>
+
+          <div className="space-y-4">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <p className="text-blue-800 text-sm">
+                <strong>Testnet USDC Address:</strong> Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr<br/>
+                <strong>Network:</strong> Solana Devnet<br/>
+                <strong>Purpose:</strong> Testing and demonstration only
+              </p>
+            </div>
+            <p className="text-gray-700">
+              PredictVault uses testnet USDC for all wagering. This is not real money - it's for testing purposes only. 
+              You can obtain testnet USDC from Solana faucets or testnet exchanges.
+            </p>
+          </div>
+        </div>
+
+        {/* Fees */}
         <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
           <div className="flex items-center mb-6">
             <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center shadow-lg mr-4">
               <span className="text-white font-bold">💸</span>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900">Fees & Transaction Costs</h2>
+            <h2 className="text-2xl font-bold text-gray-900">4% Platform Fee</h2>
           </div>
 
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
-            <h3 className="text-lg font-semibold text-yellow-800 mb-4">4% Platform Fee</h3>
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-yellow-800 mb-4">Fee Structure</h3>
             <p className="text-yellow-700 mb-4">
-              PredictVault charges a 4% fee on every wager. This fee is automatically deducted before your bet is placed.
+              PredictVault charges a 4% fee on every wager. This fee is automatically deducted before your bet is placed 
+              and sent to the platform development wallet.
             </p>
             
             <div className="bg-white p-4 rounded border border-yellow-300">
               <h4 className="font-medium text-gray-900 mb-2">Example Fee Calculation:</h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Bet Amount:</span>
+                  <span className="text-gray-600">Wager Amount:</span>
                   <span className="font-medium">100 USDC</span>
                 </div>
                 <div className="flex justify-between">
@@ -751,45 +797,11 @@ export const HowToGuide = () => {
           </div>
         </div>
 
-        {/* Portfolio Management */}
-        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
-          <div className="flex items-center mb-6">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg mr-4">
-              <span className="text-white font-bold">📊</span>
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900">Managing Your Portfolio</h2>
-          </div>
-
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Accessing Your Portfolio</h3>
-              <p className="text-gray-700 mb-4">
-                Once connected, click "Portfolio" in the navigation menu to view your active positions and trading history.
-              </p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-purple-50 p-4 rounded-lg text-center">
-                  <h4 className="font-semibold text-purple-900 mb-2">Total Value</h4>
-                  <p className="text-sm text-purple-700">Combined value of all your active positions</p>
-                </div>
-                <div className="bg-green-50 p-4 rounded-lg text-center">
-                  <h4 className="font-semibold text-green-900 mb-2">Total P&L</h4>
-                  <p className="text-sm text-green-700">Your overall profit or loss across all bets</p>
-                </div>
-                <div className="bg-blue-50 p-4 rounded-lg text-center">
-                  <h4 className="font-semibold text-blue-900 mb-2">Active Positions</h4>
-                  <p className="text-sm text-blue-700">Number of markets you currently have bets in</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Call to Action */}
+        {/* Ready to Start */}
         <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg p-8 text-center text-white">
           <h2 className="text-2xl font-bold mb-4">Ready to Start Predicting?</h2>
           <p className="text-purple-100 mb-6">
-            Connect your wallet and explore our markets to start making predictions with USDC
+            Connect your Phantom wallet and explore our markets to start making predictions with testnet USDC
           </p>
           <Link 
             to="/" 
