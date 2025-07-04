@@ -1,5 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useMockWallet } from './components';
+
+// Mock wallet hook for chat
+const useMockWallet = () => {
+  const [connected, setConnected] = useState(false);
+  const [publicKey, setPublicKey] = useState(null);
+
+  useEffect(() => {
+    // Simulate connected state
+    setConnected(true);
+    setPublicKey({ toString: () => "A7GZ...qVXFZ" });
+  }, []);
+
+  return { connected, publicKey };
+};
 
 // Chat System Component
 export const ChatSystem = ({ marketId = null }) => {
