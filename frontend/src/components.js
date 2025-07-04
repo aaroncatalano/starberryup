@@ -12,6 +12,7 @@ import {
   Legend,
 } from 'chart.js';
 import { format } from 'date-fns';
+import { SocialFeatures, ActivityFeed } from './SocialFeatures';
 
 ChartJS.register(
   CategoryScale,
