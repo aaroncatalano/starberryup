@@ -283,182 +283,46 @@ const MarketDetailPage = () => {
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - Chart and Info */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Market Chart */}
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Market Price</h3>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-3xl font-bold text-blue-600">{market.currentPrice}%</span>
-                    <span className="text-sm text-green-600 bg-green-100 px-2 py-1 rounded">
-                      +5.2%
-                    </span>
-                  </div>
-                </div>
-                <div className="text-sm text-gray-500">
-                  Last updated: 2 mins ago
-                </div>
-              </div>
-              
-              <div className="h-64">
-                <Line data={chartData} options={chartOptions} />
-              </div>
-              
-              <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-gray-200">
-                <div className="text-center">
-                  <div className="text-sm text-gray-500">Volume</div>
-                  <div className="font-semibold">{market.volume}</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-sm text-gray-500">Traders</div>
-                  <div className="font-semibold">{market.traders}</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-sm text-gray-500">Liquidity</div>
-                  <div className="font-semibold">{market.liquidity}</div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Market Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Market Summary</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Yes Price</span>
-                    <span className="font-semibold text-green-600">{market.currentPrice}¢</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">No Price</span>
-                    <span className="font-semibold text-red-600">{100 - market.currentPrice}¢</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">24h Volume</span>
-                    <span className="font-semibold">$234,567</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">24h Change</span>
-                    <span className="font-semibold text-green-600">+5.2%</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Total Volume</span>
-                    <span className="font-semibold">{market.volume}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Open Interest</span>
-                    <span className="font-semibold">{market.liquidity}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Total Traders</span>
-                    <span className="font-semibold">{market.traders}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Time Left</span>
-                    <span className="font-semibold text-blue-600">2d 14h</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <CommentsSection />
-            
-            {/* Market Rules */}
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Rules</h3>
-              <div className="space-y-3">
-                {(market.rules || []).map((rule, index) => (
-                  <div key={index} className="flex space-x-3">
-                    <div className="flex-shrink-0">
-                      <div className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-medium">
-                        {index + 1}
-                      </div>
-                    </div>
-                    <p className="text-gray-700 text-sm leading-relaxed">{rule}</p>
-                  </div>
-                ))}
-              </div>
-              
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <div className="text-sm text-gray-600">
-                  <strong>Market End:</strong> {market.endDate}
-                </div>
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mt-8">
+        {/* Main Content - Market Details */}
+        <div className="lg:col-span-2 space-y-8">
+          {/* Price Chart */}
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Price Chart</h3>
+            <div style={{ height: '300px' }}>
+              <Line data={chartData} options={chartOptions} />
             </div>
           </div>
 
-          {/* Right Column - Trading Interface */}
-          <div className="space-y-6">
-            <TradingInterface market={market} />
-            
-            {/* Order Book Preview */}
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Book</h3>
-              <div className="space-y-2">
-                <div className="text-sm font-medium text-gray-600 grid grid-cols-3 gap-4">
-                  <span>Price</span>
-                  <span>Size</span>
-                  <span>Total</span>
-                </div>
-                {/* Mock order book data */}
-                <div className="space-y-1">
-                  {[
-                    { price: `${market.currentPrice + 1}¢`, size: "1,250", total: "$850", type: "yes" },
-                    { price: `${market.currentPrice}¢`, size: "2,100", total: "$1,407", type: "yes" },
-                    { price: `${market.currentPrice - 1}¢`, size: "890", total: "$587", type: "yes" },
-                    { price: `${100 - market.currentPrice + 1}¢`, size: "1,680", total: "$571", type: "no" },
-                    { price: `${100 - market.currentPrice}¢`, size: "2,340", total: "$772", type: "no" },
-                    { price: `${100 - market.currentPrice - 1}¢`, size: "1,120", total: "$358", type: "no" },
-                  ].map((order, index) => (
-                    <div key={index} className={`text-sm grid grid-cols-3 gap-4 py-1 ${
-                      order.type === 'yes' ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      <span>{order.price}</span>
-                      <span className="text-gray-600">{order.size}</span>
-                      <span className="text-gray-600">{order.total}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            
-            {/* Recent Activity */}
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
-              <div className="space-y-3 text-sm">
-                {[
-                  { action: "Buy Yes", amount: "$150", price: `${market.currentPrice}¢`, time: "2m ago" },
-                  { action: "Sell No", amount: "$89", price: `${100 - market.currentPrice}¢`, time: "5m ago" },
-                  { action: "Buy Yes", amount: "$250", price: `${market.currentPrice - 1}¢`, time: "8m ago" },
-                  { action: "Buy No", amount: "$75", price: `${100 - market.currentPrice + 1}¢`, time: "12m ago" },
-                ].map((activity, index) => (
-                  <div key={index} className="flex justify-between items-center">
-                    <div className="flex space-x-2">
-                      <span className={`font-medium ${
-                        activity.action.includes('Yes') ? 'text-green-600' : 'text-red-600'
-                      }`}>
-                        {activity.action}
-                      </span>
-                      <span className="text-gray-600">{activity.amount}</span>
-                    </div>
-                    <div className="text-gray-500 text-xs">
-                      {activity.time}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+          {/* Market Rules */}
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Market Rules</h3>
+            <ul className="space-y-2">
+              {(market.rules || []).map((rule, index) => (
+                <li key={index} className="flex items-start">
+                  <span className="text-blue-500 mr-2">•</span>
+                  <span className="text-gray-700 text-sm">{rule}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+
+        {/* Trading Interface */}
+        <div className="lg:col-span-1">
+          <TradingInterface market={market} />
+        </div>
+
+        {/* Social Features */}
+        <div className="lg:col-span-1">
+          <SocialFeatures marketId={market.id} />
+        </div>
+      </div>
+
+      {/* Activity Feed */}
+      <div className="mt-8">
+        <ActivityFeed />
+      </div>
       </main>
     </div>
   );
