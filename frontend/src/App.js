@@ -24,6 +24,7 @@ import {
   HowToGuide,
   WalletContextProvider 
 } from './components';
+import { SocialFeatures, ActivityFeed } from './SocialFeatures';
 
 ChartJS.register(
   CategoryScale,
